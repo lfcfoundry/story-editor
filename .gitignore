@@ -8,3 +8,11 @@ editor/qa/counts.json
 __pycache__/
 editor/qa/ledger.jsonl
 editor/qa/.resume/
+# prowl-agent: derived state
+.prowl/index.db*
+.prowl/cache/
+.prowl/logs/
+.prowl/editor/
+.prowl/setup-applies.json
+.prowl-setup.lock
+# /prowl-agent: derived state
