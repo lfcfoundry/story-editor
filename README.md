@@ -10,6 +10,12 @@
 
 </div>
 
+**At a glance**
+
+- **The problem:** Branching stories break where rereading cannot see, like an ending that needs a key only another route hands out.
+- **What you get:** Write pages and choices, check every route as you type, and share one small game file.
+- **Safe by design:** One offline file, no ads or accounts, nothing uploaded, MIT.
+
 ## What it is and how it works
 
 A single-file, offline editor for branching "choose your own path" stories, with a built-in checker that finds what is broken.
