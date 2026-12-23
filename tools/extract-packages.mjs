@@ -101,7 +101,7 @@ export const PACKAGES = {
     global: 'ZipPage',
     files: [CORE],
     what: 'Wraps a finished HTML page into a smaller page that unzips itself when opened.',
-    roots: ['zipInflate', 'zippedPage', 'zipPage', 'escapeHtml']
+    roots: ['zipInflate', 'zipSum', 'zippedPage', 'zipPage', 'escapeHtml']
   }
 };
 

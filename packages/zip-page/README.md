@@ -31,7 +31,7 @@ Copy `dist/zip-page.mjs` or `dist/zip-page.global.js` (`ZipPage`), or use the co
 |---|---|
 | `zipPage(html)` | `async`, returns the zipped page. Returns the input unchanged where `CompressionStream` is missing. |
 | `zippedPage(base64OfRawDeflate, title)` | Builds the wrapper page around bytes you compressed yourself (for example with Zopfli, which squeezes about 4% more than zlib). `title` is used as given; escape it. |
-| `zipInflate(uint8array)` | Raw-deflate bytes to text. |
+| `zipInflate(uint8array, max)` | Raw-deflate bytes to text. Damaged, cut-off or over-long data throws; `max` is the size limit in bytes (256 MB). |
 
 Types: [index.d.ts](index.d.ts).
 
