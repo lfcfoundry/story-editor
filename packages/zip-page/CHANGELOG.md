@@ -2,6 +2,9 @@
 
 What changed in each version, newest first, one plain line each. The full technical log, with sizes and test browsers, is kept by the maintainers.
 
+## 1.1.0 · 2026-12-23
+- Damaged, cut-off or oversized data is refused with a plain message instead of hanging or showing part of a page. Zipped pages are about 1 KB bigger.
+
 ## 1.0.0 · 2026-10-16
 - Smaller download: a minified build is 3.6 KB (2.0 KB gzipped), about 33% less. The readable file is still there.
 

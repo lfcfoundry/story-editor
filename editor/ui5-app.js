@@ -472,6 +472,9 @@ async function saveStoryAs() {
     }
   );
 }
+function unreadable() {
+  info('That file could not be read', ['Your current story was not changed.']);
+}
 /** Lets the person pick a file: a .story.json backup ('json') or an old text-format story ('old'). */
 function openFile(kind) {
   if (kind === 'json' && window.showOpenFilePicker && window.self === window.top) {
@@ -483,9 +486,10 @@ function openFile(kind) {
             info('That file is too large', ['Story files are normally well under 1 MB.']);
             return;
           }
-          return f.text().then(t => {
-            loadText(t, f.name, hs[0]);
-          });
+          return f.text().then(
+            t => loadText(t, f.name, hs[0]),
+            () => unreadable()
+          );
         }),
       () => {
         /* canceled */
@@ -510,32 +514,41 @@ function readPicked(accept, then) {
     r.onload = () => {
       then(String(r.result), f.name);
     };
+    r.onerror = unreadable;
     r.readAsText(f);
   });
   inp.addEventListener('cancel', () => inp.remove()); // the person closed the window without choosing
   document.body.appendChild(inp);
   inp.click();
 }
-/** Reads file text as a story (JSON backup or old format) after confirming the replacement. */
+/** Reads file text as a story (JSON backup or old format). The file is read in full first: a damaged one is reported and the open story
+    stays as it is. Only a readable story asks to replace the current one. */
 function loadText(text, name, handle) {
+  let p, res;
+  try {
+    if (/<script type="text\/plain" id="z">/.test(text)) throw new Error('This is a finished game, which cannot be edited. Open the story backup (.json) instead.');
+    if (/^\uFEFF?\s*\{/.test(text)) {
+      const raw = JSON.parse(text.replace(/^\uFEFF/, ''));
+      if (Array.isArray(raw.passages) && !raw.passages.some(q => q && typeof q === 'object')) throw new Error('No pages were found in that file.');
+      p = normalizeProject(raw);
+    } else res = parseLegacy(text);
+  } catch (e) {
+    logError('open file', e);
+    info('That file could not be opened', [e instanceof SyntaxError ? 'The file looks damaged or only partly copied.' : e.message || String(e), 'Your current story was not changed.']);
+    return;
+  }
   ask('Replace your current story?', `Opening “${name}” replaces what you see now. You can still undo it.`, 'Open it').then(ok => {
     if (!ok) return;
-    try {
-      if (/^\s*\{/.test(text)) {
-        replaceProject(normalizeProject(JSON.parse(text)), `Opened ${name}`);
-        noteAdvanced(adviseAdvanced(project));
-        rememberFile(handle || null);
-      } else {
-        const res = parseLegacy(text);
-        replaceProject(res.project, `Imported ${name}`);
-        rememberFile(null); // a new document: Save must ask where, never reuse the last file
-        savedText = null;
-        renderTop();
-        info(`Imported ${res.project.passages.length} pages`, res.notes.length ? res.notes : ['Everything was converted.']);
-      }
-    } catch (e) {
-      logError('open file', e);
-      info('That file could not be opened', [e.message || String(e)]);
+    if (p) {
+      replaceProject(p, `Opened ${name}`);
+      noteAdvanced(adviseAdvanced(project));
+      rememberFile(handle || null);
+    } else {
+      replaceProject(res.project, `Imported ${name}`);
+      rememberFile(null); // a new document: Save must ask where, never reuse the last file
+      savedText = null;
+      renderTop();
+      info(`Imported ${res.project.passages.length} pages`, res.notes.length ? res.notes : ['Everything was converted.']);
     }
   });
 }
@@ -2069,6 +2082,7 @@ function init(unpacked) {
       touchForce = v;
       placeChrome();
     }, // force touch wording (true or false), or null for the device's own answer
+    loadText, // open a file's text as File, Open does (for the test suites)
     persistNow, // so a test can ask for the autosave a paused window would attempt
     zsave, // the packed autosave: how many saves were packed, and how many sent only the changed stretch (for the test suites)
     zsaveText, // a save's story text, packed or plain (for the test suites)

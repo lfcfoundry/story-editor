@@ -26,6 +26,7 @@ var ZipPage = (() => {
     escapeHtml: () => escapeHtml,
     zipInflate: () => zipInflate,
     zipPage: () => zipPage,
+    zipSum: () => zipSum,
     zippedPage: () => zippedPage
   });
 
@@ -33,10 +34,15 @@ var ZipPage = (() => {
   function escapeHtml(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  function zipInflate(s) {
-    let p = 0, bb = 0, bn = 0, o = new Uint8Array(s.length * 6 || 64), l = 0;
+  function zipInflate(s, max) {
+    let p = 0, bb = 0, bn = 0, o = new Uint8Array(Math.min(s.length * 6 || 64, 1e7)), l = 0;
+    const M = max || 268435456;
+    const bad = () => {
+      throw new Error("bad zip data");
+    };
     const bits = (c) => {
       while (bn < c) {
+        if (p >= s.length) bad();
         bb |= s[p++] << bn;
         bn += 8;
       }
@@ -46,6 +52,7 @@ var ZipPage = (() => {
       return v;
     };
     const put = (c) => {
+      if (l === M) bad();
       if (l === o.length) {
         const t = new Uint8Array(l * 2);
         t.set(o);
@@ -71,7 +78,7 @@ var ZipPage = (() => {
         first = first + count << 1;
         code <<= 1;
       }
-      throw new Error("bad zip data");
+      bad();
     };
     const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
     const LE = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
@@ -85,10 +92,12 @@ var ZipPage = (() => {
         bb = 0;
         bn = 0;
         let n = s[p] | s[p + 1] << 8;
+        if (p + 4 + n > s.length || (s[p + 2] | s[p + 3] << 8) !== (n ^ 65535)) bad();
         p += 4;
         while (n--) put(s[p++]);
         continue;
       }
+      if (type === 3) bad();
       let lh, dh;
       if (type === 1) {
         const f = new Uint8Array(288);
@@ -106,12 +115,14 @@ var ZipPage = (() => {
           else {
             let v = 0, r;
             if (x === 16) {
+              if (!lens.length) bad();
               v = lens[lens.length - 1];
               r = 3 + bits(2);
             } else r = x === 17 ? 3 + bits(3) : 11 + bits(7);
             while (r--) lens.push(v);
           }
         }
+        if (lens.length !== nl + nd) bad();
         lh = build(lens.slice(0, nl));
         dh = build(lens.slice(nl));
       }
@@ -123,16 +134,23 @@ var ZipPage = (() => {
           x -= 257;
           let n = LB[x] + bits(LE[x]);
           const d = decode(dh), back = DB[d] + bits(DE[d]);
+          if (!(n && back <= l)) bad();
           while (n--) put(o[l - back]);
         }
       }
     } while (!last);
+    if (p !== s.length) bad();
     return new TextDecoder().decode(o.subarray(0, l));
   }
-  function zippedPage(b64, title, header) {
+  function zipSum(t) {
+    let h = 2166136261;
+    for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619);
+    return h >>> 0;
+  }
+  function zippedPage(b64, title, header, sum) {
     const lines = b64.replace(/.{1,120}/g, "$&\n");
-    const boot = '(function(){var u=atob(document.getElementById("z").textContent),n=u.length,a=new Uint8Array(n);while(n--)a[n]=u.charCodeAt(n);' + zipInflate.toString() + ';function w(t){document.open();document.write(t);document.close()}if(window.DecompressionStream)new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text().then(w,function(){w(zipInflate(a))});else w(zipInflate(a))})()';
-    return "<!doctype html>\n" + (header ? header + "\n" : "") + '<!-- This page is stored zipped, which makes the file about half its normal size. It unzips itself the moment it is opened (a few\n     milliseconds) and works offline, like any page. The zipped copy is the block of letters below; the short script after it opens it. -->\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>' + title + '</title>\n<noscript>This page needs JavaScript turned on to open.</noscript>\n<script type="text/plain" id="z">\n' + lines + "<\/script>\n<script>" + boot + "<\/script>\n";
+    const boot = "(function(){" + zipInflate.toString() + ";" + (sum === void 0 ? "" : zipSum.toString() + ";") + 'function f(){var m=document.getElementById("zm");m.style.animation="none";m.style.visibility="visible"}function w(t){' + (sum === void 0 ? "" : "if(zipSum(t)!==" + (sum >>> 0) + ")return f();") + 'var m=document.getElementById("zm");if(m&&m.remove)m.remove();document.open();document.write(t);document.close()}try{var u=atob(document.getElementById("z").textContent),n=u.length,a=new Uint8Array(n);while(n--)a[n]=u.charCodeAt(n);var g=function(){try{var t=zipInflate(a)}catch(e){return f()}w(t)};if(window.DecompressionStream)new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text().then(w,g);else g()}catch(e){f()}})()';
+    return "<!doctype html>\n" + (header ? header + "\n" : "") + '<!-- This page is stored zipped, which makes the file about half its normal size. It unzips itself the moment it is opened (a few\n     milliseconds) and works offline, like any page. The zipped copy is the block of letters below; the short script after it opens it. -->\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>' + title + '</title>\n<noscript>This page needs JavaScript turned on to open.</noscript>\n<style>@keyframes zm{to{visibility:visible}}</style>\n<p id="zm" style="visibility:hidden;animation:zm 0s 4s forwards;font:18px/1.5 system-ui,sans-serif;max-width:30em;margin:3em auto;padding:0 1em">This page could not be opened. The file looks damaged or only partly copied. Please get a fresh copy of it.</p>\n<script type="text/plain" id="z">\n' + lines + "<\/script>\n<script>" + boot + "<\/script>\n";
   }
   async function zipPage(html) {
     if (typeof CompressionStream === "undefined") return html;
@@ -140,7 +158,7 @@ var ZipPage = (() => {
       const packed = new Uint8Array(await new Response(new Blob([html]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
       let bin = "";
       for (let i = 0; i < packed.length; i += 8192) bin += String.fromCharCode.apply(null, packed.subarray(i, i + 8192));
-      return zippedPage(btoa(bin), (/<title>([\s\S]*?)<\/title>/.exec(html) || [0, "Story"])[1], (/<!--\n {4}={20,}[\s\S]*?-->/.exec(html) || [""])[0]);
+      return zippedPage(btoa(bin), (/<title>([\s\S]*?)<\/title>/.exec(html) || [0, "Story"])[1], (/<!--\n {4}={20,}[\s\S]*?-->/.exec(html) || [""])[0], zipSum(html));
     } catch (e) {
       return html;
     }

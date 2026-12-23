@@ -30,7 +30,7 @@ test('same answers as the editor, and the wrapper page runs the same steps', () 
   const packed = deflateRawSync(Buffer.from(text(500), 'utf8'));
   assert.equal(zipInflate(packed), ed.zipInflate(packed));
   /* the wrapper embeds the inflater's source, which the bundler may print differently, so compare everything around it */
-  const strip = page => page.replace(/\(function\(\)\{var u=[\s\S]*?\}\)\(\)/, 'BOOT');
+  const strip = page => page.replace(/<script>\(function\(\)\{[\s\S]*<\/script>/, 'BOOT');
   assert.equal(strip(zippedPage('QUJD', 'T')), strip(ed.zippedPage('QUJD', 'T')));
 });
 
@@ -48,6 +48,26 @@ test('zipPage (browser-style, CompressionStream) round-trips', async () => {
   assert.match(z, /<title>Hi<\/title>/);
 });
 const inflateRaw = b64 => zipInflate(Buffer.from(b64, 'base64'));
+
+test('damaged, cut-off and oversized input throws instead of hanging or returning part of a page', () => {
+  const good = deflateRawSync(Buffer.from(text(3000), 'utf8'), { level: 9 });
+  for (let n = 0; n < good.length; n += 7) assert.throws(() => zipInflate(good.subarray(0, n)), /bad zip data/, `cut at ${n}`);
+  const stored = deflateRawSync(Buffer.from('hello'), { level: 0 });
+  stored[3] ^= 1; // the length and its complement no longer agree
+  assert.throws(() => zipInflate(stored), /bad zip data/);
+  assert.throws(() => zipInflate(Buffer.from([7, 0, 0])), /bad zip data/); // reserved block type
+  assert.throws(() => zipInflate(Buffer.from([...good, 0, 0])), /bad zip data/); // bytes after the end
+  assert.throws(() => zipInflate(good, 100), /bad zip data/); // over the size limit
+  for (let i = 0; i < 400; i++) {
+    const x = Buffer.from(good);
+    x[(i * 31) % x.length] ^= 1 << (i % 8);
+    try {
+      zipInflate(x);
+    } catch (e) {
+      assert.match(e.message, /bad zip data/);
+    }
+  }
+});
 
 test('the zip-page command line tool shrinks a real page', () => {
   const dir = mkdtempSync(join(tmpdir(), 'zp-'));

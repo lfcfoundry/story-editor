@@ -4,6 +4,10 @@ Newest first, one plain line for each change you will notice. Dates are 2026 (mo
 
 Releases since October 17 are tested in Firefox, Chromium, WebKitGTK and GNOME Web.
 
+## December 23
+- A damaged or half-copied story file is now reported in plain words before anything happens, and the story you have open is not touched.
+- A damaged or half-copied finished game now shows a plain message instead of a blank page or a page that never finishes opening. Export the game again to get this in games you already made.
+
 ## November 20
 - The size shown on the landing page and in the README is corrected: the whole editor is about 320 KB, not 298 KB. The file itself is unchanged.
 
