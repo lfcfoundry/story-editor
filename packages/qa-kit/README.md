@@ -60,6 +60,8 @@ Environment:
 |---|---|
 | `FIREFOX_PATH` | Path to a stock Firefox binary (required to launch). `FIREFOX_158` is accepted as an alias. |
 | `QA_NODE_MODULES` | Extra `node_modules` folder searched for `puppeteer` / `playwright` if a normal `require` does not find them (`NODE_PATH` works too). |
+| `QA_JOBS` | Runner: how many suites run at a time **inside one engine**. |
+| `QA_ENGINE_JOBS` | Runner: how many engines run at a time in `full` (default: all, side by side). `1` runs one browser engine after another; with `QA_JOBS=1` as well, only one suite runs at any moment. A config can set `engineJobs` instead. |
 | `QA_FIREFOX_PREFS` | JSON of extra Firefox preferences for every browser the Firefox engine launches, for example `{"ui.prefersReducedMotion":1}` to skip animation work in tests. |
 | `PROFILE=1` | At exit, print where the time went per kind of call. |
 | `FIXED_WAITS=1` | Make `waitForTimeout` wait the full time instead of stopping early once the page has settled. |
@@ -91,7 +93,7 @@ A suite is a node script run as `node <file> <engine>` (`firefox` or `chromium`)
 ```
 node qa-kit/src/runner.js qa.config.cjs quick     # the quick suites on the first engine
 node qa-kit/src/runner.js qa.config.cjs smart     # quick, plus every suite whose watched files changed since the last all-green run
-node qa-kit/src/runner.js qa.config.cjs full      # everything, on every engine (the other engines run side by side with the first)
+node qa-kit/src/runner.js qa.config.cjs full      # everything, on every engine (the other engines run side by side with the first; `QA_ENGINE_JOBS=1` runs them one after another)
 node qa-kit/src/runner.js --help
 ```
 
@@ -117,7 +119,7 @@ node --test test/
 `runner.test.mjs` runs the runner on a fake project (a passing suite, a flaky one and a failing one). `bidi.test.mjs` opens a page in real Firefox; it is
 **skipped** unless `FIREFOX_PATH` (or `FIREFOX_158`) names a binary and puppeteer is installed.
 
-**Browsers:** the Firefox test is skipped unless `FIREFOX_PATH` is set. In the latest release run (Node 22.22.0) it was skipped, so no browser was used; earlier runs on Firefox 158 are not recorded per release.
+**Browsers:** the Firefox test is skipped unless `FIREFOX_PATH` is set. For 0.4.0 it ran and passed on Firefox 158.0 with Puppeteer 26.3.0 (launch, navigate, click, text and selector lookup, fill, keyboard, close). No other Firefox or Puppeteer versions were tried.
 
 ## Changelog
 

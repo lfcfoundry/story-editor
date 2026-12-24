@@ -2,6 +2,9 @@
 
 What changed in each version, newest first, one plain line each. The full technical log, with sizes and test browsers, is kept by the maintainers.
 
+## 0.4.0 · 2026-12-24
+- New: `QA_ENGINE_JOBS=1` runs the browsers of a full check one after another, for machines that should run one browser at a time.
+
 ## 0.3.0 · 2026-10-31
 - Faster: suites in one browser run several at a time, longest first, using the times saved after the last all-green run (or a committed `times-seed.json`). In Story Editor's own runner this took a quick run from 98 to 75 s.
 

@@ -19,12 +19,15 @@ Usage: node runner.js [config.cjs] [quick|smart|full] [options]
 
   quick           the suites marked quick, on the first engine (default tier)
   smart           quick, plus every suite whose watched source files changed since the last all-green run
-  full            every suite on every engine (the others run side by side with the first)
+  full            every suite on every engine (side by side with the first; QA_ENGINE_JOBS=1 for one at a time)
 
   --only <text>   only suites whose name contains <text>
   --verbose       also print each suite's own output (it is always saved in logs/)
   --reset-counts  accept a smaller number of PASS lines than the last all-green full run
   --help          this text
+
+QA_JOBS=n        suites at a time inside one engine.
+QA_ENGINE_JOBS=n engines at a time in "full" (default: all side by side; 1 = one browser engine after another). Also engineJobs in the config.
 
 The config is a CommonJS module (default ./qa.config.cjs) that exports:
   root     folder the sources and the built file are relative to
@@ -144,6 +147,7 @@ const seedFile = path.join(DIR, 'times-seed.json'); /* committed: a fresh checko
 const timesFrom = [timesFile, seedFile].find(f => fs.existsSync(f));
 const TIMES = timesFrom ? JSON.parse(fs.readFileSync(timesFrom, 'utf8')) : {};
 const WORKERS = Math.max(1, +process.env.QA_JOBS || Math.min(7, Math.max(3, os.cpus().length + 3)));
+const ENGINE_JOBS = Math.max(1, Math.floor(+process.env.QA_ENGINE_JOBS || +cfg.engineJobs || Infinity)); /* QA_JOBS does not limit engines; this does */
 const byTime = (a, b) => (TIMES[b.label] ?? 40) - (TIMES[a.label] ?? 40); /* a suite with no recorded time is guessed at 40 s, so it starts early (?? not ||: a suite that took under half a second is saved as 0) */
 
 const report = (job, mark, r) => {
@@ -175,7 +179,9 @@ const runLane = async list => {
 
 (async () => {
   if (tier === 'smart') console.log('changed since the last all-green run:', changed.join(', ') || 'nothing');
-  await Promise.all(Object.values(lanes).map(runLane));
+  const waiting = Object.values(lanes); /* in the order of the config's engines, plus any extra commands */
+  const engineWorker = async () => { for (let lane; (lane = waiting.shift()); ) await runLane(lane); };
+  await Promise.all(Array.from({ length: Math.min(ENGINE_JOBS, waiting.length) }, engineWorker));
   const slow = rows.slice().sort((a, b) => b.sec - a.sec).slice(0, 3).map(r => `${r.label} ${r.sec.toFixed(0)} s`).join(', ');
   const n = m => rows.filter(r => r.mark === m).length;
   console.log(`\n${tier}: ${rows.length} suites, ${n('pass')} pass, ${n('pass*')} pass* (flaky), ${bad} FAIL, ${((Date.now() - T0) / 1000).toFixed(0)} s in all. Slowest: ${slow}`);

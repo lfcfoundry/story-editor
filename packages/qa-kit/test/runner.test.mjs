@@ -124,3 +124,33 @@ test('a committed times-seed.json orders a fresh checkout that has no times.json
   assert.deepEqual(order, ['slowone', 'quickone']);
   f.done();
 });
+
+test('full: engines run side by side by default, one at a time with QA_ENGINE_JOBS=1; logs, retries and counts stay per engine', () => {
+  const f = fake();
+  writeFileSync(join(f.dir, 'span.js'), `const fs = require('fs'), e = process.argv[2], m = __dirname + '/' + e + '.marker';
+fs.appendFileSync(__dirname + '/spans', 'start ' + e + '\\n');
+setTimeout(() => { fs.appendFileSync(__dirname + '/spans', 'end ' + e + '\\n');
+  if (e === 'two' && !fs.existsSync(m)) { fs.writeFileSync(m, '1'); console.log('FAIL not yet'); process.exit(1); }
+  console.log('PASS on ' + e); }, 700);\n`);
+  writeFileSync(join(f.dir, 'qa.config.cjs'), `module.exports = { root: '.', sources: ['src.txt'], engines: ['one', 'two', 'three'], suites: [{ name: 'span', file: 'span.js', watch: ['src.txt'] }] };`);
+  const most = () => {
+    let now = 0, top = 0;
+    for (const l of readFileSync(join(f.dir, 'spans'), 'utf8').trim().split('\n')) { now += l.startsWith('start') ? 1 : -1; top = Math.max(top, now); }
+    rmSync(join(f.dir, 'spans'));
+    return top;
+  };
+  for (const [limit, expected] of [[undefined, 3], ['2', 2], ['1', 1]]) {
+    rmSync(join(f.dir, 'two.marker'), { force: true });
+    const env = { ...process.env };
+    delete env.QA_ENGINE_JOBS;
+    if (limit) env.QA_ENGINE_JOBS = limit;
+    const r = spawnSync(process.execPath, [RUNNER, join(f.dir, 'qa.config.cjs'), 'full'], { cwd: f.dir, encoding: 'utf8', env });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.equal(most(), expected, `QA_ENGINE_JOBS=${limit}`);
+    assert.match(r.stdout, /full: 4 suites, 3 pass, 1 pass\* \(flaky\), 0 FAIL/);
+    for (const e of ['one', 'two', 'three']) assert.match(readFileSync(join(f.dir, 'logs', `span-${e}.log`), 'utf8'), new RegExp('PASS on ' + e));
+    assert.ok(existsSync(join(f.dir, 'logs', 'span-two.first-try.log')));
+    assert.deepEqual(JSON.parse(readFileSync(join(f.dir, 'counts.json'), 'utf8')), { 'span one': 1, 'span two': 1, 'span three': 1 });
+  }
+  f.done();
+});
