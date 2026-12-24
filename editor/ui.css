@@ -992,3 +992,6 @@ body[data-view=play] #stats{display:none}
 .issue.two .t {
   flex-basis: 100%;
 }
+.findwords:empty { display: none; }
+.findwords { flex-wrap: wrap; }
+.findwords .hint { flex-basis: 100%; }

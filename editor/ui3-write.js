@@ -1395,10 +1395,12 @@ function findDialog() {
   let q = findLast.q;
   const opt = findLast.opt;
   let repl = findLast.repl;
+  const skip = new Set(); // close spellings the writer unticked
+  opt.skip = skip;
   dialog((d, close) => {
     d.classList.add('wide', 'finder');
     d.appendChild(h('h3', { text: 'Find and replace' }));
-    d.appendChild(h('div', { class: 'hint', text: 'Looks in page names, headings, paragraphs and choices. Words are matched exactly as typed (no patterns).' }));
+    d.appendChild(h('div', { class: 'hint', text: 'Looks in page names, headings, paragraphs and choices.' }));
     const qin = h('input', {
       class: 'in',
       type: 'search',
@@ -1407,6 +1409,7 @@ function findDialog() {
       'aria-label': 'Find',
       oninput: function (e) {
         q = e.target.value;
+        skip.clear();
         draw();
       }
     });
@@ -1426,15 +1429,26 @@ function findDialog() {
         h('input', {
           type: 'checkbox',
           checked: opt[key] ? 'checked' : null,
+          'data-k': key,
           onchange: function (e) {
             opt[key] = e.target.checked;
+            /* patterns and close spellings are one or the other */
+            if (opt[key] && (key === 'pattern' || key === 'near')) {
+              const other = key === 'pattern' ? 'near' : 'pattern';
+              opt[other] = false;
+              const box = d.querySelector(`input[data-k="${other}"]`);
+              if (box) box.checked = false;
+            }
+            skip.clear();
             draw();
           }
         }),
         label
       ]);
     d.appendChild(h('div', { class: 'row' }, [h('div', { class: 'grow' }, [qin]), h('div', { class: 'grow' }, [rin])]));
-    d.appendChild(h('div', { class: 'row' }, [chk('Match upper and lower case', 'matchCase'), chk('Whole words only', 'whole')]));
+    d.appendChild(h('div', { class: 'row' }, [chk('Match upper and lower case', 'matchCase'), chk('Whole words only', 'whole'), chk('Close spellings', 'near'), chk('Patterns', 'pattern')]));
+    const words = h('div', { class: 'row findwords', role: 'group', 'aria-label': 'Spellings to replace' });
+    d.appendChild(words);
     const count = h('div', { class: 'hint', 'aria-live': 'polite' });
     const list = h('div', { class: 'findlist' });
     const all = h('button', { class: 'btn primary', type: 'button', text: 'Replace all' });
@@ -1467,10 +1481,51 @@ function findDialog() {
         }
       } else toast(`Found in a ${FIND_FIELDS[f.field]} on this page.`);
     }
+    /* every spelling the search matched, each with a tick: untick one to leave it alone */
+    function spellings(every) {
+      const seen = new Map();
+      every.forEach(f => {
+        const k = f.word.toLowerCase();
+        if (!seen.has(k)) seen.set(k, { word: f.word, n: 0 });
+        seen.get(k).n++;
+      });
+      if (seen.size) words.appendChild(h('span', { class: 'hint', text: 'Replace these spellings:' }));
+      seen.forEach((v, k) =>
+        words.appendChild(
+          h('label', { class: 'chk' }, [
+            h('input', {
+              type: 'checkbox',
+              checked: skip.has(k) ? null : 'checked',
+              onchange: e => {
+                if (e.target.checked) skip.delete(k);
+                else skip.add(k);
+                draw();
+              }
+            }),
+            `${v.word} (${v.n})`
+          ])
+        )
+      );
+    }
     function draw() {
       findLast.q = q;
       list.textContent = '';
-      const found = storyFind(project, q, opt);
+      words.textContent = '';
+      const whole = d.querySelector('input[data-k="whole"]');
+      whole.disabled = opt.near;
+      let found;
+      try {
+        if (opt.near && q) {
+          const every = storyFind(project, q, Object.assign({}, opt, { skip: null }));
+          spellings(every);
+          found = every.filter(f => !skip.has(f.word.toLowerCase()));
+        } else found = storyFind(project, q, opt);
+      } catch (e) {
+        all.disabled = true;
+        all.textContent = 'Replace all';
+        count.textContent = `This pattern cannot be used: ${String(e.message).replace(/^Invalid regular expression: /, '')}`;
+        return;
+      }
       const pages = new Set(found.map(f => f.pid)).size;
       all.disabled = !found.length;
       all.textContent = found.length ? `Replace all (${found.length})` : 'Replace all';
@@ -1522,18 +1577,24 @@ function findDialog() {
     };
     qin.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
-        const f = storyFind(project, q, opt)[0];
+        let f;
+        try {
+          f = storyFind(project, q, opt)[0];
+        } catch {
+          return; // the window already says what is wrong
+        }
         if (f) go(f);
       }
     });
     draw();
+    if (!LfcRegex.on) LfcRegex.init().then(draw);
     setTimeout(() => {
       qin.focus();
       qin.select();
     }, 0);
   });
 }
-const findLast = { q: '', repl: '', opt: { matchCase: false, whole: false } }; // the window remembers its last search while the editor stays open
+const findLast = { q: '', repl: '', opt: { matchCase: false, whole: false, near: false, pattern: false } }; // the window remembers its last search while the editor stays open
 
 /** Flags a page as unfinished (or clears the flag). The flag is the author's own: it is never exported and never changes the game. */
 function toggleTodo(p) {
