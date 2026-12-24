@@ -70,14 +70,15 @@ export function* smaller(v) {
 
 /**
  * Cuts `input` down while `fails(candidate)` stays true. Greedy: takes the first smaller candidate that still fails and starts again from it.
- * `candidates(value)` lists smaller versions (default: `smaller`); `limit` caps how many candidates are tried. Returns { input, tries }.
+ * `candidates(value)` lists smaller versions (default: `smaller`); `limit` caps how many candidates are tried; `until` (a Date.now() time) starts
+ * no new candidate after it. Returns { input, tries }.
  */
-export function shrink(input, fails, { candidates = smaller, limit = 500 } = {}) {
+export function shrink(input, fails, { candidates = smaller, limit = 500, until = Infinity } = {}) {
   let best = input, tries = 0, again = true;
-  while (again && tries < limit) {
+  while (again && tries < limit && Date.now() < until) {
     again = false;
     for (const c of candidates(best)) {
-      if (++tries > limit) break;
+      if (Date.now() >= until || ++tries > limit) break;
       if (fails(c)) { best = c; again = true; break; }
     }
   }
@@ -85,12 +86,12 @@ export function shrink(input, fails, { candidates = smaller, limit = 500 } = {})
 }
 
 /** Async twin of `shrink`: `fails` may return a promise. */
-export async function shrinkAsync(input, fails, { candidates = smaller, limit = 500 } = {}) {
+export async function shrinkAsync(input, fails, { candidates = smaller, limit = 500, until = Infinity } = {}) {
   let best = input, tries = 0, again = true;
-  while (again && tries < limit) {
+  while (again && tries < limit && Date.now() < until) {
     again = false;
     for (const c of candidates(best)) {
-      if (++tries > limit) break;
+      if (Date.now() >= until || ++tries > limit) break;
       if (await fails(c)) { best = c; again = true; break; }
     }
   }
@@ -128,7 +129,8 @@ function broke(p, n, input, x, y, smallest) {
   return out;
 }
 
-const shrinkOpts = p => (typeof p.wantShrink === 'function' ? { candidates: p.wantShrink } : {});
+const deadline = p => (p.seconds ? p.started + p.seconds * 1000 : Infinity);
+const shrinkOpts = p => ({ until: deadline(p), ...(typeof p.wantShrink === 'function' ? { candidates: p.wantShrink } : {}) });
 
 /**
  * Runs `a` and `b` (the two implementations) on `runs` random inputs from `generate(random)` and compares what they say.
@@ -136,7 +138,9 @@ const shrinkOpts = p => (typeof p.wantShrink === 'function' ? { candidates: p.wa
  * An implementation that throws counts as a difference (with `errors: 'compare'`, two throws with the same message agree). A result that is a promise is
  * a difference too: use `agreeAsync`. Stops at the first difference, because the first one is the one to understand.
  * Each side gets its own `structuredClone` of the input (`clone: false` skips it for pure functions, or give your own copier).
- * `shrink: true` (or a function listing smaller inputs) also cuts the failing input down; `seconds` stops early when the time is up;
+ * `shrink: true` (or a function listing smaller inputs) also cuts the failing input down;
+ * `seconds` is a soft time budget: the clock is read between calls to your functions, so no new run or shrink candidate starts after it,
+ * but a call that is already running (or a promise that never settles) is not interrupted. Use `guarded` for a hard stop.
  * `tags(input)` names the features an input has so the result can count them, and `expect` lists tags that must appear at least once.
  * Returns { ok, runs, failure } where failure = { n, seed, input, a, b, smallest? } says which run, the seed to replay it, and both answers.
  */

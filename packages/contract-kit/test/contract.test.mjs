@@ -257,3 +257,23 @@ test('the default copier works when a browser insists structuredClone is called 
     globalThis.structuredClone = real;
   }
 });
+
+test('agree: seconds is a soft budget that also ends shrinking; a slow async case still settles', async () => {
+  const slow = v => new Promise(r => setTimeout(r, 40, v));
+  const t0 = Date.now();
+  const r = await agreeAsync({ generate: () => Array.from({ length: 64 }, (_, i) => i), a: x => slow(x.length), b: x => slow(x.length + 1), seconds: 0.3, shrink: true });
+  assert.equal(r.ok, false);
+  assert.ok(r.failure.smallest.tries >= 1 && r.failure.smallest.tries <= 12, `tries ${r.failure.smallest.tries}`);
+  assert.ok(Date.now() - t0 < 3000);
+  const s = await agreeAsync({ generate: () => 1, a: x => slow(x), b: x => x, runs: 1000, seconds: 0.2 });
+  assert.ok(s.ok && s.stopped && s.runs >= 1);
+});
+
+test('agreeAsync: a promise that never settles is not interrupted by seconds; guarded stops it', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ck-'));
+  const file = join(dir, 'stuck.mjs');
+  writeFileSync(file, `import { agreeAsync } from ${JSON.stringify(new URL('../src/core.mjs', import.meta.url).href)};\nsetInterval(() => {}, 1000);\nawait agreeAsync({ generate: () => 1, a: () => new Promise(() => {}), b: x => x, seconds: 0.1 });\n`);
+  const r = guarded(file, [], 2);
+  assert.equal(r.ok, false);
+  assert.equal(r.timedOut, true);
+});
