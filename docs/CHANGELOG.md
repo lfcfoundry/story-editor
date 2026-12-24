@@ -4,6 +4,9 @@ Newest first, one plain line for each change you will notice. Dates are 2026 (mo
 
 Releases since October 17 are tested in Firefox, Chromium, WebKitGTK and GNOME Web.
 
+## December 24
+- Find and replace can now look for close spellings (each one listed, with a tick, before anything changes) and for patterns.
+
 ## December 23
 - Writing notes now flag paragraphs and choices that are almost the same, such as a copied paragraph only half changed, and more misspelled names.
 - New on computers: a Reader window button opens your story as a reader sees it, in a second window that follows what you write. Not offered on phones or tablets.

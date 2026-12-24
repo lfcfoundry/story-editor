@@ -2873,26 +2873,94 @@ function sketch(title, spec) {
    --------------------------------------------------------------------------- */
 const FIND_FIELDS = { name: 'page name', heading: 'heading', text: 'paragraph', label: 'choice', why: 'reason on a locked choice' };
 const FIND_LIMIT = 2000;
-/** The regular expression for a plain search text, or null when there is nothing to look for. opt: { matchCase, whole }. */
-function findPattern(query, opt) {
+/**
+ * A function that lists the matches in one string, [{ pos, len, to(replacement) }], or null when there is nothing to
+ * search for. Plain words use the browser's engine. opt.pattern (a regular expression; $1 works in the replacement) and
+ * opt.near (close spellings of plain words) use lfc-regex.js. A mistake in a pattern throws. opt.skip holds close
+ * spellings, in lower case, that the writer unticked.
+ */
+function findMatcher(query, opt) {
   if (!query) return null;
   const o = opt || {};
-  const body = String(query).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const edge = '[\\p{L}\\p{N}_]';
-  return new RegExp(o.whole ? `(?<!${edge})${body}(?!${edge})` : body, o.matchCase ? 'gu' : 'giu');
+  const words = String(query);
+  const plain = words.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const Rx = typeof LfcRegex === 'undefined' ? null : LfcRegex;
+  if (!(Rx && (o.pattern || (o.near && Rx.on)))) {
+    const re = new RegExp(o.whole ? `(?<!${edge})${plain}(?!${edge})` : plain, o.matchCase ? 'gu' : 'giu');
+    return str => [...str.matchAll(re)].map(m => ({ pos: m.index, len: m[0].length, to: repl => repl }));
+  }
+  const left = new RegExp(edge + '+$', 'u');
+  const right = new RegExp('^' + edge + '+', 'u');
+  const isWord = new RegExp(edge, 'u');
+  const whole = (str, a, b) => !isWord.test([...str.slice(Math.max(0, a - 2), a)].pop() || '') && !isWord.test([...str.slice(b, b + 2)][0] || '');
+  const fold = t => (o.matchCase ? t : t.toLowerCase());
+  if (o.pattern) {
+    const rx = new Rx(words, o.matchCase ? 'u' : 'iu');
+    return str =>
+      rx
+        .matchAll(str)
+        .filter(m => m[0].length && (!o.whole || whole(str, m.index, m.index + m[0].length)))
+        .map(m => ({
+          pos: m.index,
+          len: m[0].length,
+          to: repl => repl.replace(/\$(\$|&|\d\d?)/g, (all, k) => (k === '$' ? '$' : k === '&' ? m[0] : +k < m.length && +k ? m[+k] || '' : all))
+        }));
+  }
+  const rx = new Rx(plain, o.matchCase ? 'u' : 'iu', { near: 'auto' });
+  const most = rx._edits();
+  const want = fold(words);
+  return str => {
+    const sp = rx.near(str);
+    const out = [];
+    for (let i = 0, end = 0; i < sp.length; i += 3) {
+      /* the module can stop inside a word: take the whole word, then count the typos again */
+      let a = sp[i];
+      let b = sp[i + 1];
+      if (isWord.test(str[a])) a -= (left.exec(str.slice(0, a)) || [''])[0].length;
+      if (isWord.test(str[b - 1])) b += (right.exec(str.slice(b)) || [''])[0].length;
+      if (a < end) continue;
+      const word = str.slice(a, b);
+      const typos = typoCount(fold(word), want);
+      if (typos > most || (o.skip && o.skip.has(word.toLowerCase()))) continue;
+      end = b;
+      out.push({ pos: a, len: b - a, typos, to: repl => (o.matchCase ? repl : keepCase(word, repl)) });
+    }
+    return out;
+  };
+}
+/** Letters added, missing, wrong or swapped between two strings. */
+function typoCount(a, b) {
+  if (Math.abs(a.length - b.length) > 3) return 4;
+  let two = [];
+  let one = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(one[j] + 1, row[j - 1] + 1, one[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], two[j - 2] + 1);
+    }
+    two = one;
+    one = row;
+  }
+  return one[b.length];
+}
+/** The replacement, capitalised the way the word it replaces was. */
+function keepCase(word, repl) {
+  if (!repl || word === word.toLowerCase()) return repl;
+  if (word.length > 1 && word === word.toUpperCase()) return repl.toUpperCase();
+  return word[0] !== word[0].toLowerCase() ? repl[0].toUpperCase() + repl.slice(1) : repl;
 }
 /** Every place in the story's writing where `query` occurs, in story order: [{ pid, field, i, pos, len }]. `i` is the paragraph or choice number. */
 function storyFind(project, query, opt) {
-  const re = findPattern(query, opt);
+  const match = findMatcher(query, opt);
   const out = [];
-  if (!re) return out;
+  if (!match) return out;
   function scan(pid, field, i, str) {
     if (out.length >= FIND_LIMIT || !str) return;
-    re.lastIndex = 0;
-    let m;
-    while ((m = re.exec(str)) && out.length < FIND_LIMIT) {
-      out.push({ pid, field, i, pos: m.index, len: m[0].length });
-      if (!m[0].length) re.lastIndex++;
+    for (const m of match(str)) {
+      if (out.length >= FIND_LIMIT) break;
+      out.push(m.typos === undefined ? { pid, field, i, pos: m.pos, len: m.len } : { pid, field, i, pos: m.pos, len: m.len, typos: m.typos, word: str.slice(m.pos, m.pos + m.len) });
     }
   }
   project.passages.forEach(p => {
@@ -2919,26 +2987,25 @@ function findTarget(project, f) {
  * says the same thing. Returns how many were changed. Page headings stay within their 120-letter limit.
  */
 function storyReplace(project, query, repl, opt, only) {
-  const re = findPattern(query, opt);
-  if (!re) return 0;
+  const match = findMatcher(query, opt);
+  if (!match) return 0;
   const to = String(repl == null ? '' : repl);
   let n = 0;
   function fix(t) {
-    let s = t.o[t.k];
+    const s = t.o[t.k];
     if (typeof s !== 'string') return;
-    if (only) {
-      re.lastIndex = only.pos;
-      const m = re.exec(s);
-      if (!m || m.index !== only.pos || m[0].length !== only.len) return;
-      s = s.slice(0, only.pos) + to + s.slice(only.pos + only.len);
-      n = 1;
-    } else {
-      s = s.replace(re, () => {
-        n++;
-        return to;
-      });
+    let hits = match(s);
+    if (only) hits = hits.filter(m => m.pos === only.pos && m.len === only.len);
+    if (!hits.length) return;
+    let out = '';
+    let at = 0;
+    for (const m of hits) {
+      out += s.slice(at, m.pos) + m.to(to);
+      at = m.pos + m.len;
+      n++;
     }
-    t.o[t.k] = t.k === 'heading' ? s.slice(0, 120) : s;
+    out += s.slice(at);
+    t.o[t.k] = t.k === 'heading' ? out.slice(0, 120) : out;
   }
   if (only) {
     const t = findTarget(project, only);
