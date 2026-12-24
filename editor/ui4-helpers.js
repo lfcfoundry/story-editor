@@ -124,6 +124,12 @@ function freshWriting() {
   return writing;
 }
 
+/** A page's name, cut short enough for a button. */
+const shortName = p => {
+  const n = pname(p);
+  return n.length > 18 ? `${n.slice(0, 17).trimEnd()}…` : n;
+};
+
 /** The Writing notes part of the Check tab, or null when there is nothing to say (the size boxes still show when something is turned off). */
 function writingCard() {
   const list = freshWriting();
@@ -167,8 +173,8 @@ function writingCard() {
       box.appendChild(
         h('div', { class: it.pid2 ? 'issue note two' : 'issue note' }, [
           h('div', { class: 't', text: it.msg }),
-          p ? h('button', { class: 'btn small', type: 'button', text: 'Open page', title: `Open “${pname(p)}” in the Write tab`, onclick: () => openPage(p) }) : null,
-          it.pid2 && byId(it.pid2) ? h('button', { class: 'btn small', type: 'button', text: 'Open the other', title: `Open “${pname(byId(it.pid2))}” in the Write tab`, onclick: () => openPage(byId(it.pid2)) }) : null,
+          p ? h('button', { class: 'btn small', type: 'button', text: it.pid2 ? `Open ${shortName(p)}` : 'Open page', title: `Open “${pname(p)}” in the Write tab`, onclick: () => openPage(p) }) : null,
+          it.pid2 && byId(it.pid2) ? h('button', { class: 'btn small', type: 'button', text: `Open ${shortName(byId(it.pid2))}`, title: `Open “${pname(byId(it.pid2))}” in the Write tab`, onclick: () => openPage(byId(it.pid2)) }) : null,
           h('button', {
             class: 'btn small',
             type: 'button',
