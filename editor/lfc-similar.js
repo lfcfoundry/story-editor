@@ -1,15 +1,22 @@
-// lfc-similar 0.1.0. How alike are two values, 0 to 100. Copyright (c) 2026 LFC Foundry. MIT License.
-// similarity(a, b, { code }) -> { score, why }. How it works and what each number means: README.md
-// Nickname list: "nicknames" by Carlton Northern and others, https://github.com/carltonnorthern/nicknames (Apache License 2.0), cleaned and repacked.
-// Edit counting: G. Myers 1999 and H. Hyyro 2002 bit-parallel edit distance, written fresh here.
+/*! lfc-similar.js: part of JS-modules, https://github.com/lfcfoundry/JS-modules
+ * Copyright (c) 2026 LFC Foundry. MIT License (see LICENSE at the repository root). */
+/*!
+ * lfc-similar.js: how alike are two values, 0 to 100, for messy names, codes, numbers and text.
+ * Version 0.2.0 (API 0)
+ *
+ * similarity(a, b, { code }) -> { score, why }. How it works and what each number means: README.md
+ * Nickname list: "nicknames" by Carlton Northern and others, https://github.com/carltonnorthern/nicknames
+ * (Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0), changed: cleaned and repacked.
+ * Edit counting: G. Myers 1999 and H. Hyyro 2002 bit-parallel edit distance, written fresh here.
+ */
 (function (G) { 'use strict';
 const NICK = ''; // Story Editor's copy leaves the nickname list out (about 24 KB): a nickname in a story is not a typo
 // words that mean the same, first letters shared or not
 const SHORT = 'street st str;avenue ave av;road rd;boulevard blvd;drive dr;lane ln;court ct;place pl;square sq;highway hwy;parkway pkwy;north n;south s;east e;west w;corporation corp;incorporated inc;company co;limited ltd;international intl;national natl;association assn assoc;department dept;university univ;institute inst;brothers bros;manufacturing mfg;technology technologies tech;center ctr centre;mount mt;fort ft;saint st;doctor dr;junior jr;senior sr;apartment apt;suite ste;building bldg;number no;proceedings proc;conference conf;journal j;volume vol;edition ed;version v;professional pro;management mgmt;services svcs;systems sys;american am;first 1st;second 2nd;third 3rd;one 1;two 2;three 3;four 4;five 5;six 6;seven 7;eight 8;nine 9;ten 10;january jan;february feb;march mar;april apr;june jun;july jul;august aug;september sep sept;october oct;november nov;december dec';
 // words that say little about who or what a value is
 const LIGHT = new Set('the of a an and in on for at to by with inc corp corporation co company ltd limited llc plc incorporated mr mrs ms miss dr prof professor sir jr sr ii iii group %'.split(' '));
-// the whole scoring table. Tuned on 10 public sets, checked on 9 unrelated ones
-const T = { missing: 0.84, conflict: 1.5, one: 0.4, power: 0.75, light: 0.18, initial: 0.4, nick: 0.845, short: 0.97, start: 0.55, join: 0.97, first: 0.75, lo: 0.45, hi: 0.9, order: 0.03, initials: 3 };
+// the whole scoring table. Tuned on 25 public sets, checked on 8 unrelated ones
+const T = { missing: 2.029, full: 4.5, proof: 2.2, conflict: 1.25, one: 0.101, power: 0.4, light: 0.1, initial: 0.403, nick: 0.828, short: 0.95, start: 0.3, join: 0.97, first: 0.8, lo: 0.36, hi: 0.89, order: 0.01, initials: 4.5 };
 
 let nick = null, shorts = null;
 function lists() {
@@ -97,6 +104,8 @@ function pair(a, b) {
   return s;
 }
 
+// what missing words cost. The first ones count most: once all of the short value is found in the long one, more extra words matter less and less
+const gap = (x, m) => T.missing * x / (1 + T.full * x / (m + T.proof));
 function text(A, B, comma) {
   const n = A.length, m = B.length; if (n === m) { let i = 0; while (i < n && A[i] === B[i]) i++; if (i === n) return { score: 99, why: 'format' }; }
   const ua = new Uint8Array(n), ub = new Uint8Array(m), to = new Int32Array(n).fill(-1); let got = 0, all = 0, joined = 0, met = '', cost = 0, left = n;
@@ -119,7 +128,7 @@ function text(A, B, comma) {
     if (c.length > 1) c.sort((x, y) => y.g - x.g || Math.abs(x.i - x.j) - Math.abs(y.i - y.j) || x.i - y.i);
     for (const { i, j, s, k, g } of c) if (!ua[i] && !ub[j]) { const w = Math.max(A[i].w, B[j].w); ua[i] = ub[j] = 1; to[i] = j; got += g; all += w; lose((1 - s) * w, k); } }
   let xa = 0, xb = 0, oa = 0, ob = 0; for (let i = 0; i < n; i++) if (!ua[i]) { xa += A[i].w; oa += A[i].one; } for (let j = 0; j < m; j++) if (!ub[j]) { xb += B[j].w; ob += B[j].one; }
-  all += T.missing * (xa + xb) + T.conflict * Math.min(xa, xb) + T.initials * Math.min(oa, ob) / 2;
+  all += gap(xa + xb, all) + T.conflict * Math.min(xa, xb) + T.initials * Math.min(oa, ob) / 2;
   if (xa || xb) lose(T.missing * (xa + xb), xa && xb ? 'different words' : (oa || ob) && xa + xb < T.one * 1.5 ? 'initial' : 'missing words');
   let r = got / all, last = -1, turned = false; for (let i = 0; i < n; i++) if (to[i] >= 0) { if (to[i] < last) turned = true; last = to[i]; }
   if (turned) { if (!cost && comma) return { score: 99, why: 'format' }; r *= 1 - T.order; if (!cost) met = 'word order'; }
@@ -163,17 +172,20 @@ function closest(value, list, opt) {
 // A repeated value is reported once as "same"; its other pairs are listed at its first place only.
 // Only pairs that share enough words or letter pieces are scored, so long lists of names or paragraphs stay quick
 function* walk(list, opt) {
-  const min = opt && opt.min != null ? opt.min : 80, limit = opt && opt.limit || 1000, out = [], first = new Map(), V = [];
-  for (let i = 0; i < list.length; i++) { const s = tidy(list[i]); if (!s) continue; const f = first.get(s); if (f !== undefined) out.push({ a: f, b: i, score: 100, why: 'same' }); else { first.set(s, i); V.push({ s, i, W: words(s), all: 0, small: false, grams: 0 }); } if (!(i & 255)) yield; }
-  const at = new Map(), bits = new Map(), N = V.length, hw = new Float64Array(N), hg = new Int32Array(N), need = 0.3 * min / 100, long = 0.55 * min / 100;
+  const min = opt && opt.min != null ? opt.min : 75, limit = opt && opt.limit || 1000, out = [], first = new Map(), V = [];
+  for (let i = 0; i < list.length; i++) { const s = tidy(list[i]); if (!s) continue; const f = first.get(s); if (f !== undefined) out.push({ a: f, b: i, score: 100, why: 'same' }); else { first.set(s, i); V.push({ s, i, W: words(s), all: 0, most: 0, small: false, grams: 0 }); } if (!(i & 255)) yield; }
+  const at = new Map(), bits = new Map(), N = V.length, hw = new Float64Array(N), hg = new Int32Array(N), need = 0.3 * min / 100, long = 0.5 * min / 100;
   const put = (m, k, i, x) => { const l = m.get(k); if (l) l.push(i, x); else m.set(k, [i, x]); };
   for (let i = 0; i < N; i++) { if (!(i & 7)) yield; const v = V[i], W = v.W, seen = [], keys = new Map(); let heavy = 0;
-    for (const w of W) { v.all += w.w; if (!LIGHT.has(w.t)) heavy++; }
+    for (const w of W) { v.all += w.w; let g = w.w; for (const o of [w.nick, w.short]) if (o) for (const k of o) g = Math.max(g, word(k).w); v.most += g; if (!LIGHT.has(w.t)) heavy++; }
     for (const w of W) if (!heavy || !LIGHT.has(w.t)) { keys.set(w, (keys.get(w) || 0) + w.w); if (w.num && String(w.v) !== w.t) keys.set(word(String(w.v)), w.w); for (const o of [w.nick, w.short]) if (o && W.length < 12) for (const k of o) if (!keys.has(word(k))) keys.set(word(k), w.w); }
     for (const [k, x] of keys) { const l = at.get(k); if (l) for (let q = 0; q < l.length; q += 2) { const j = l[q]; if (!hw[j]) seen.push(j); hw[j] += Math.min(x, l[q + 1]); } put(at, k, i, x); }
     if (W.length < 8) { v.small = true; const t = ' ' + v.s + ' ', G = new Set(); for (let q = 0; q + 3 <= t.length; q++) G.add(t.slice(q, q + 3)); v.grams = G.size;
       for (const g of G) { let l = bits.get(g); if (l) for (const j of l) { if (!hg[j]++ && !hw[j]) seen.push(j); } else bits.set(g, l = []); l.push(i); } }
-    for (const j of seen) { const u = V[j], w = hw[j], g = hg[j]; hw[j] = hg[j] = 0; if (w < (v.small || u.small ? need : long) * Math.max(v.all, u.all) && !(g && g >= 0.3 * Math.max(v.grams, u.grams))) continue;
+    for (const j of seen) { const u = V[j], w = hw[j], g = hg[j]; hw[j] = hg[j] = 0; const lo = Math.min(v.all, u.all), hi = Math.max(v.all, u.all), most = Math.min(v.most, u.most); if (most < hi && 100 * most / (most + gap(hi - most, most)) < min - 12) continue;
+      if (w < (v.small || u.small ? need : long) * lo && !(g && g >= 0.3 * Math.max(v.grams, u.grams))) continue;
+      // the best score still likely: half of the words not shared turn out close, the other half contradict each other
+      if (!(v.small && u.small)) { const c = Math.max(0, lo - w) / 2, d = hi - lo, m = w + c; if (100 * (w + 0.9 * c) / (m + gap(d + 2 * c, m) + T.conflict * c) < min - 20) continue; }
       const r = similarity(v.s, u.s, opt); if (r.score >= min) out.push(u.i < v.i ? { a: u.i, b: v.i, score: r.score, why: r.why } : { a: v.i, b: u.i, score: r.score, why: r.why }); } }
   return out.sort((p, q) => q.score - p.score || p.a - q.a || p.b - q.b).slice(0, limit);
 }
@@ -183,6 +195,6 @@ async function nearSoon(list, opt) {
   const g = walk(list, opt), sig = opt && opt.signal; let r;
   for (;;) { const t = Date.now(); do r = g.next(); while (!r.done && Date.now() - t < 6); if (r.done) return r.value; await new Promise(k => setTimeout(k, 0)); if (sig && sig.aborted) throw new Error('stopped'); }
 }
-const api = { similarity, closest, near, nearSoon, edits, version: '0.1.0' };
+const api = { similarity, closest, near, nearSoon, edits, version: '0.2.0' };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else G.LfcSimilar = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

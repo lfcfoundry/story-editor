@@ -2,7 +2,7 @@
    Paragraphs anywhere in the story, and choices on one page, that are almost the same: usually a paragraph pasted and half edited. Worked out
    in short slices after the writing notes, so typing never waits, and added to the notes when done. Alternatives (a paragraph shown only with
    or without an item, or in place of the one before) are meant to be alike, so two on the same page are left alone. */
-const COPY_MIN = 85, // how alike two paragraphs must be, of 100
+const COPY_MIN = 75, // how alike two paragraphs must be, of 100
   COPY_WORDS = 8; // shorter lines repeat on purpose
 let copyNotes = [],
   copyFor = null, // the story the notes belong to

@@ -16,6 +16,8 @@ const SETTINGS = JSON.stringify({ chosen: true, remember: true, advanced: { writ
     await pg.evaluate(() => { const k = [...document.querySelectorAll('dialog[open] button')].find(x => x.textContent === 'Open it'); if (k) k.click(); }); };
   const notes = () => pg.evaluate(() => [...document.querySelectorAll('.notes .issue .t')].map(x => x.textContent));
   const until = async f => { for (let i = 0; i < 100; i++) { const n = await notes(); if (f(n)) return n; await pg.waitForTimeout(100); } return notes(); };
+  await load(sample); await pg.evaluate(() => [...document.querySelectorAll('#tabs button')].find(x => x.textContent.includes('Check')).click()); await pg.waitForTimeout(3000);
+  ok(!(await notes()).some(t => /almost the same/.test(t)), 'the built-in example story raises no near-copy warning: ' + (await notes()).filter(t => /almost the same/.test(t)).join(' | '));
   const s = JSON.parse(JSON.stringify(sample));
   const at = id => s.passages.find(p => p.id === id);
   const first = at(s.start).blocks[0].text;
