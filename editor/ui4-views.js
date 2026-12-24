@@ -1621,6 +1621,7 @@ function renderPlay(main) {
           onchange: function () {
             if (sel.value) sessionGivens[g.id] = sel.value;
             else delete sessionGivens[g.id];
+            readerSoon();
             start(playFrom0);
           }
         },

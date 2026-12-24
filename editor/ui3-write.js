@@ -2185,6 +2185,7 @@ function pageBar(p) {
       star,
       todo,
       mark,
+      h('button', { type: 'button', class: 'btn small readerbtn', text: 'Reader window', title: 'See the story as a reader does, in a second window that follows what you write', onclick: readerOpen }),
       play,
       more,
       prefs.itemsOpen ? null : sideReveal('items')
