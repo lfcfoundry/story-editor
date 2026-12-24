@@ -46,7 +46,7 @@ export interface AgreeOptions<I = unknown> {
   tags?: (input: I) => string[];
   /** tags that must appear at least once, or the run fails */
   expect?: string[];
-  /** stop early after this many seconds */
+  /** soft time budget: no new run or shrink candidate starts after it; a running call is not interrupted (use `guarded` for a hard stop) */
   seconds?: number;
   runs?: number;
   seed?: number;
@@ -55,8 +55,8 @@ export function agree<I = unknown>(opts: AgreeOptions<I>): AgreeResult<I>;
 /** Like `agree` for implementations that return promises. */
 export function agreeAsync<I = unknown>(opts: AgreeOptions<I>): Promise<AgreeResult<I>>;
 
-export function shrink<T>(input: T, fails: (candidate: T) => boolean, opts?: { candidates?: (value: any) => Iterable<any>; limit?: number }): { input: T; tries: number };
-export function shrinkAsync<T>(input: T, fails: (candidate: T) => boolean | Promise<boolean>, opts?: { candidates?: (value: any) => Iterable<any>; limit?: number }): Promise<{ input: T; tries: number }>;
+export function shrink<T>(input: T, fails: (candidate: T) => boolean, opts?: { candidates?: (value: any) => Iterable<any>; limit?: number; until?: number }): { input: T; tries: number };
+export function shrinkAsync<T>(input: T, fails: (candidate: T) => boolean | Promise<boolean>, opts?: { candidates?: (value: any) => Iterable<any>; limit?: number; until?: number }): Promise<{ input: T; tries: number }>;
 /** The default list of smaller versions of a value. */
 export function smaller(value: any): Generator<any>;
 export function deepEqual(a: unknown, b: unknown): boolean;
