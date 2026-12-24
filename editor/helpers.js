@@ -196,6 +196,12 @@ function oneOff(a, b) {
 }
 
 /** A choice label with case, punctuation and the little words that do not change its meaning taken out. */
+/** True when `a` looks like a slip for the name `b`: one letter off, or (with lfc-similar, for longer names with the same first letter)
+    two letters off, such as "Margrat" for "Margaret". */
+function nameSlip(a, b) {
+  if (oneOff(a, b)) return true;
+  return typeof LfcSimilar === 'object' && a.length >= 6 && b.length >= 6 && a[0] === b[0] && LfcSimilar.edits(a, b) === 2;
+}
 function alikeKey(label) {
   return writeWords(label).filter(w => !['the', 'a', 'an', 'to', 'and', 'of'].includes(w));
 }
@@ -427,7 +433,7 @@ function writingChecks(project, lim, cache = WRITE_CACHE) {
     if (r.n > 2) return;
     let best = null;
     list.forEach(([common, c]) => {
-      if (common === rare || c.n < Math.max(3, r.n * 2) || !oneOff(rare.toLowerCase(), common.toLowerCase())) return;
+      if (common === rare || c.n < Math.max(3, r.n * 2) || !nameSlip(rare.toLowerCase(), common.toLowerCase())) return;
       if (rare.length === common.length + 1 && /s$/i.test(rare)) return; // a plural, not a typo
       if (!best || c.n > best.c.n) best = { common, c };
     });

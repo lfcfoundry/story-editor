@@ -120,6 +120,7 @@ function freshWriting() {
     writing = [];
   }
   writingFor = cur;
+  writing = writing.concat(copyNotesNow());
   return writing;
 }
 
@@ -154,6 +155,7 @@ function writingCard() {
     ['repeat', 'Words typed twice in a row'],
     ['overuse', 'Words used again and again'],
     ['alike', 'Choices that read alike'],
+    ['copy', 'Almost the same'],
     ['long', 'Long paragraphs and pages']
   ];
   groups.forEach(([kind, title]) => {
@@ -163,9 +165,10 @@ function writingCard() {
     rows.slice(0, 40).forEach(it => {
       const p = it.pid ? byId(it.pid) : null;
       box.appendChild(
-        h('div', { class: 'issue note' }, [
+        h('div', { class: it.pid2 ? 'issue note two' : 'issue note' }, [
           h('div', { class: 't', text: it.msg }),
           p ? h('button', { class: 'btn small', type: 'button', text: 'Open page', title: `Open “${pname(p)}” in the Write tab`, onclick: () => openPage(p) }) : null,
+          it.pid2 && byId(it.pid2) ? h('button', { class: 'btn small', type: 'button', text: 'Open the other', title: `Open “${pname(byId(it.pid2))}” in the Write tab`, onclick: () => openPage(byId(it.pid2)) }) : null,
           h('button', {
             class: 'btn small',
             type: 'button',
@@ -183,7 +186,7 @@ function writingCard() {
     });
     if (rows.length > 40) box.appendChild(h('div', { class: 'hint', text: `${rows.length - 40} more not shown. Fix some, or Ignore the ones that are fine.` }));
   });
-  if (!list.length) box.appendChild(h('div', { class: 'hint', text: 'Nothing found: no repeated words, no names spelled two ways, no very long paragraphs, and no choices that read alike.' }));
+  if (!list.length) box.appendChild(h('div', { class: 'hint', text: 'Nothing found: no repeated words, no names spelled two ways, no very long paragraphs, no choices that read alike, and nothing almost the same.' }));
   if (prefs.writingIgnore.length)
     box.appendChild(
       h('div', { class: 'row' }, [

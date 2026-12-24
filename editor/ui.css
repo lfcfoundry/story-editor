@@ -984,3 +984,11 @@ body[data-view=play] #stats{display:none}
     display: none;
   }
 }
+
+/* a note with two pages to open: the sentence gets its own line, so phones do not squeeze it */
+.issue.two {
+  flex-wrap: wrap;
+}
+.issue.two .t {
+  flex-basis: 100%;
+}
