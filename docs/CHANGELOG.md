@@ -5,6 +5,7 @@ Newest first, one plain line for each change you will notice. Dates are 2026 (mo
 Releases since October 17 are tested in Firefox, Chromium, WebKitGTK and GNOME Web.
 
 ## December 23
+- Writing notes now flag paragraphs and choices that are almost the same, such as a copied paragraph only half changed, and more misspelled names.
 - New on computers: a Reader window button opens your story as a reader sees it, in a second window that follows what you write. Not offered on phones or tablets.
 - A damaged or half-copied story file is now reported in plain words before anything happens, and the story you have open is not touched.
 - A damaged or half-copied finished game now shows a plain message instead of a blank page or a page that never finishes opening. Export the game again to get this in games you already made.
