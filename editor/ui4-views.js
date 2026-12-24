@@ -822,7 +822,7 @@ function afterCheck(already) {
  * The worker is closed after each answer, so the memory a deep check takes (up to about 240 MB at 5 million situations) is given back.
  * Its explainers (samples, why, canArrive, explain) come from an ordinary check made on the page when something asks, as for the other worker.
  */
-const deepPre = { worker: null, text: '', posted: 0, done: 0, cancelled: 0, ms: 0 };
+const deepPre = { worker: null, text: '', posted: 0, done: 0, canceled: 0, ms: 0 };
 function deepCheckSoon() {
   const a = analysis && analysisFor === cur ? analysis : null;
   if (!a || a.deep || !a.truncated || !(a.states > 200000) || deepPre.worker || checkPre.bad || window.__deepCheck === false || !window.Worker) return;
@@ -862,7 +862,7 @@ function deepStop() {
 function deepCancel() {
   if (deepPre.worker && deepPre.text !== cur) {
     deepStop();
-    deepPre.cancelled++;
+    deepPre.canceled++;
   }
 }
 /** Is a deep check of the story as it is now running? */

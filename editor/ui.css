@@ -773,7 +773,7 @@ input.chipnum.in{width:4.4em}
 .cdest .cd-car{color:var(--muted);font-size:.8rem}
 .gobtn{flex:none}
 .picker{position:fixed;z-index:70;background:var(--paper);color:var(--fg);border:1px solid var(--fieldline);border-radius:8px;box-shadow:var(--shadow);width:min(440px,94vw);display:flex;flex-direction:column;max-height:min(72vh,540px)}
-.picker.centre{top:11vh;left:50%;transform:translateX(-50%)}
+.picker.center{top:11vh;left:50%;transform:translateX(-50%)}
 .pk-top{padding:8px}
 .pk-in{width:100%;padding:8px 10px;border:1px solid var(--fieldline);background:var(--field);border-radius:4px}
 .pk-list{list-style:none;margin:0;padding:0 4px;overflow:auto;flex:1;min-height:0}

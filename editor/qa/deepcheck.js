@@ -52,8 +52,8 @@ const status = pg => pg.evaluate(() => document.getElementById('statusline').inn
   const during = await status(pg);
   ok(/Checking further/.test(during) || (await pg.evaluate(() => __editor.deepPre.done >= 1)), 'while it runs the status line says "Checking further": ' + during);
   await pg.evaluate(() => { const E = __editor; E.project.passages[3].blocks[0].text += ' more'; E.refresh(); });
-  const cancelled = await pg.evaluate(() => __editor.deepPre.cancelled);
-  ok(cancelled >= 1 || (await pg.evaluate(() => __editor.deepPre.done >= 1)), 'an edit stops the deep check of the old story (' + cancelled + ' stopped)');
+  const canceled = await pg.evaluate(() => __editor.deepPre.canceled);
+  ok(canceled >= 1 || (await pg.evaluate(() => __editor.deepPre.done >= 1)), 'an edit stops the deep check of the old story (' + canceled + ' stopped)');
   ok(await deepDone(pg, 1, 120000), 'the edited story gets a deep answer');
   r = await pg.evaluate(SUMMARY);
   ok(r.deep && r.same && r.states > 1000000, 'it is the answer for the story as it is now: ' + r.states + ' situations');
