@@ -135,6 +135,7 @@ The first time you open the editor it offers a short spotlight tour of the main 
 4. **Items:** objects and states players can get or lose, numbers (with bars), dice skill checks, and locked choices. Turn on
    **Options → Advanced** to show more tools.
 5. **Play:** try the story right inside the editor, or start from any page with "Test from here".
+   On a computer, **Reader window** shows the story as a reader sees it in a second window that follows what you write.
 6. **Share:** **Export game** makes one small HTML file (about 25-50 KB for a typical story). Send it to anyone; it opens in any
    modern browser, online or off. **Options → Quick guide** inside the editor explains each part in plain words.
 
