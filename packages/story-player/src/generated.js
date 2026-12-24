@@ -853,7 +853,7 @@ function klVisibleChoices(p, flags) {
 }
 
 
-/** The choices of page `p` that appear at all: usable ones, plus locked ones (shown greyed out) that cannot be used yet. */
+/** The choices of page `p` that appear at all: usable ones, plus locked ones (shown grayed out) that cannot be used yet. */
 function klShown(p, flags) {
   return (p.choices || []).filter(c => c.lock || klCondOk(c, flags));
 }

@@ -91,7 +91,7 @@ function joinAnd(parts) {
                   choices: [{ label, to, needs[], forbid[],
                               gives[], takes[], adds: {},      // a choice can also give or take items, or change stats, the moment it is picked
                               check: null | { stat, target, fail },   // skill check: roll 2 dice + stat; reach `target` to go `to`, else to page `fail`
-                              lock: false, why: '' }] }]       // lock: shown greyed out (with a reason) instead of hidden while its conditions are not met
+                              lock: false, why: '' }] }]       // lock: shown grayed out (with a reason) instead of hidden while its conditions are not met
    }
    A "stat" is a number (Courage 0 to 10). Conditions use the virtual id "t:<statId>:<n>", which means "the stat is n or more"
    ("needs" it to be, "forbid" it not to be). The game keeps each stat in `flags` as "v:<statId>".
@@ -922,7 +922,7 @@ function klVisibleChoices(p, flags) {
   return (p.choices || []).filter(c => klCondOk(c, flags));
 }
 
-/** The choices of page `p` that appear at all: usable ones, plus locked ones (shown greyed out) that cannot be used yet. */
+/** The choices of page `p` that appear at all: usable ones, plus locked ones (shown grayed out) that cannot be used yet. */
 function klShown(p, flags) {
   return (p.choices || []).filter(c => c.lock || klCondOk(c, flags));
 }
@@ -1334,7 +1334,7 @@ function analyzeRun(project, limit, prune) {
       if (c.lock && !c.needs.length && !c.forbid.length)
         W(
           p.id,
-          `The choice ${q(c.label || 'unnamed')} on ${label(p)} is set to show greyed out, but it has no “Only if” conditions, so it is never greyed out.`
+          `The choice ${q(c.label || 'unnamed')} on ${label(p)} is set to show grayed out, but it has no “Only if” conditions, so it is never grayed out.`
         );
     });
   });
@@ -2037,7 +2037,7 @@ function analyzeRun(project, limit, prune) {
             W(
               p.id,
               c.lock
-                ? `The choice ${q(c.label || 'unnamed')} on ${label(p)} is greyed out for every player and never becomes available: no player who gets here meets its conditions (${condSummary(c, iname).replace(/^Only if /, '')}).`
+                ? `The choice ${q(c.label || 'unnamed')} on ${label(p)} is grayed out for every player and never becomes available: no player who gets here meets its conditions (${condSummary(c, iname).replace(/^Only if /, '')}).`
                 : `The choice ${q(c.label || 'unnamed')} on ${label(p)} never appears: no player who gets here meets its conditions (${condSummary(c, iname).replace(/^Only if /, '')}).`
             );
           const rl = rolled.get(`${pi}:${ci}`);
@@ -2945,7 +2945,7 @@ function typoCount(a, b) {
   }
   return one[b.length];
 }
-/** The replacement, capitalised the way the word it replaces was. */
+/** The replacement, capitalized the way the word it replaces was. */
 function keepCase(word, repl) {
   if (!repl || word === word.toLowerCase()) return repl;
   if (word.length > 1 && word === word.toUpperCase()) return repl.toUpperCase();

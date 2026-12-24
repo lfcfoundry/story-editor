@@ -894,7 +894,7 @@ function showGuide() {
           'A number {meter} is a score the player has: Courage, Money, Trust. Add one on the Items tab with “+ New number”; you choose its lowest and highest value and what it starts at. Players see it as a bar (switch Show off to keep it secret).',
           'Pages and choices can add to or subtract from a number (“± Numbers”). A choice or paragraph can need a number: “Courage 5 or more” appears among the “if” choices, and you can type the 5.',
           'A dice check {dice} makes a choice a gamble: the game rolls 2 dice, adds the chosen number, and compares it with your target. If it falls short, the player goes to the page you pick for failing, so a failed roll still moves the story forward. The line under the choice shows the odds.',
-          'A locked choice: on a choice with an “if”, tick “Show greyed out” and the player sees it, dimmed, with your reason (“You need a key”). Without it, the choice stays hidden until it applies.',
+          'A locked choice: on a choice with an “if”, tick “Show grayed out” and the player sees it, dimmed, with your reason (“You need a key”). Without it, the choice stays hidden until it applies.',
           'The checker counts every number, roll and locked choice: it tells you about checks that can never fail or never pass, and about thresholds the player can never reach.'
         ]),
         sec('Givens: who the player is', [
@@ -948,7 +948,7 @@ function showGuide() {
           'File → Save manuscript (.md) writes all the words of the story, page by page with each choice and where it leads, as one text file for proofreading in another program. It has no rules and cannot be loaded back.',
           'Your story is kept in this browser as you work. Nothing is ever sent over the internet; the editor works fully offline.',
           ['{save} Save (or Ctrl+S) writes your story to a .story.json file: the first time you choose where, then it saves straight there. An orange dot means unsaved changes. File → Save as… picks a new file. (Firefox and Safari download a copy instead.) To move a story to another device, open that file there.', '{save} Save writes your story to a .story.json file: the first time you choose where, then it saves straight there. An orange dot means unsaved changes. File → Save as… picks a new file. (Firefox and Safari download a copy instead.) To move a story to another device, open that file there.'],
-          'Export game saves one small HTML file anyone can open, online or offline: about 44 KB for a 25-page story, or about 27 KB if you check “Use system font” (in the export window, or Options → Use system font - Export). That setting is saved with the story. A game carries only what its story uses: no dice, number bars, greyed-out choices, Back button, endings count or Given questions code unless the story has them, and only the color preset you chose.',
+          'Export game saves one small HTML file anyone can open, online or offline: about 44 KB for a 25-page story, or about 27 KB if you check “Use system font” (in the export window, or Options → Use system font - Export). That setting is saved with the story. A game carries only what its story uses: no dice, number bars, grayed-out choices, Back button, endings count or Given questions code unless the story has them, and only the color preset you chose.',
           'Every ending offers Play again and, folded underneath, a recap of the path the player took. A player’s place is kept in their browser, so they can come back later.'
         ]),
         sec('Look, keys and phones', [
@@ -1010,7 +1010,7 @@ function histStep(d) {
   const m = $('#main');
   if (m) m.scrollTop = 0;
 }
-/** Greys the pinned bar's ‹ › when there is no earlier or later page to go to, and names the page in the tooltip. */
+/** Grays the pinned bar's ‹ › when there is no earlier or later page to go to, and names the page in the tooltip. */
 function drawerNav() {
   swipeTip();
   [['.dback', -1, 'Back to'], ['.dfwd', 1, 'Forward to']].forEach(([sel, d, word]) => {
@@ -1607,7 +1607,7 @@ function adviseAdvanced(p) {
     items: p.givens.length > 0 || p.items.some(i => i.names?.length || i.kind === 'stat'),
     game: JSON.stringify(p.game || {}) !== JSON.stringify(GAME_DEFAULTS)
   };
-  // Numbers, dice checks and greyed-out choices live in the Write and Items tabs; dice checks need Numbers (Items).
+  // Numbers, dice checks and grayed-out choices live in the Write and Items tabs; dice checks need Numbers (Items).
   const on = Object.keys(uses).filter(k => uses[k] && !settings.advanced[k]);
   on.forEach(k => {
     settings.advanced[k] = true;

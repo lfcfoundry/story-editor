@@ -66,7 +66,7 @@ g.on('console',m=>{if(m.type()==='error')glogs.push(m.text())});g.on('pageerror'
 await g.goto('file://'+__dirname+'/work/quest-'+which+'.html');await g.waitForTimeout(300);
 ok(await g.getAttribute('.kl','data-pal')==='night','game uses the Night palette');
 ok(await g.isVisible('.kl-stat'),'stat bar visible');
-ok((await g.$$('.kl-choices [aria-disabled=true]')).length+(await g.$$('[aria-disabled=true]')).length>0,'locked choice shown greyed out');
+ok((await g.$$('.kl-choices [aria-disabled=true]')).length+(await g.$$('[aria-disabled=true]')).length>0,'locked choice shown grayed out');
 ok(/Needs Courage 6/.test(await g.innerText('.kl')),'locked reason shown');
 ok(await g.isVisible('.kl-aa, details.kl-aa'),'Aa reading button present');
 ok(await g.isVisible('.kl-found'),'endings tracker present');

@@ -13,7 +13,7 @@
         stuck pages, usable choices, possible roll outcomes and the number of situations must match exactly.
      4. Every kl* function the game uses is in KL_RULES (so it is copied into exports), and nothing else is needed.
      5. Every color palette is readable (WCAG AA contrast, 4.5 to 1).
-     6. The paragraphs a player sees on each page (klVisibleBlocks) and the choices shown, usable or greyed out (klShown), match an
+     6. The paragraphs a player sees on each page (klVisibleBlocks) and the choices shown, usable or grayed out (klShown), match an
         independent reading of the rules in plain words (added Oct 2026: a deliberate bug in either one passed the old contract).
    A time limit protects the build: the test runs again as a child process and is stopped after CONTRACT_TIMEOUT_S seconds
    (default 90; a normal run takes about 2). A rule bug that never lets the play-out finish (a number with no upper limit,
@@ -236,7 +236,7 @@ function collectKeys(p) {
    Written from the rules in plain words, in a different shape from klVisibleBlocks and klShown: a condition holds when everything it
    needs is held and nothing it forbids is held ("t:<number>:<n>" means that number is n or more). A paragraph marked "otherwise" shows
    when its own condition holds and no earlier paragraph in its group showed; the group starts at the last paragraph not marked
-   "otherwise". A choice is shown when its condition holds, or when it is a locked choice (shown greyed out until it can be used). */
+   "otherwise". A choice is shown when its condition holds, or when it is a locked choice (shown grayed out until it can be used). */
 const seeIt = (flags, id) => (/^t:(.*):(-?\d+(?:\.\d+)?)$/.test(id) ? (flags['v:' + RegExp.$1] || 0) >= Number(RegExp.$2) : Boolean(flags[id]));
 const holds = (c, flags) => (c.needs || []).every(id => seeIt(flags, id)) && !(c.forbid || []).some(id => seeIt(flags, id));
 function blocksShownIndependently(blocks, flags) {
@@ -348,7 +348,7 @@ function verdictsOf(a, P) {
     neverWin: new Set()
   };
   a.warnings.forEach(w => {
-    let m = /^The choice “([^”]*)” on “([^”]*)” (never appears|is greyed out for every player)/.exec(w.msg);
+    let m = /^The choice “([^”]*)” on “([^”]*)” (never appears|is grayed out for every player)/.exec(w.msg);
     if (m) out.never.add(`${w.pid}:${m[1]}`);
     m = /^The skill check “([^”]*)” on “([^”]*)” can never (fail|succeed)/.exec(w.msg);
     if (m) (m[3] === 'fail' ? out.neverFail : out.neverWin).add(`${w.pid}:${m[1]}`);
@@ -402,7 +402,7 @@ for (let t = 0; t < N; t++) {
   const neverFail = new Set();
   const neverWin = new Set();
   a.warnings.forEach(w => {
-    let m = /^The choice “([^”]*)” on “([^”]*)” (never appears|is greyed out for every player)/.exec(w.msg);
+    let m = /^The choice “([^”]*)” on “([^”]*)” (never appears|is grayed out for every player)/.exec(w.msg);
     if (m) never.add(`${w.pid}:${m[1]}`);
     m = /^The skill check “([^”]*)” on “([^”]*)” can never (fail|succeed)/.exec(w.msg);
     if (m) (m[3] === 'fail' ? neverFail : neverWin).add(`${w.pid}:${m[1]}`);
@@ -628,7 +628,7 @@ Object.keys(C.FIELD_CONTRACT).forEach(type => {
   );
 }
 
-/* The tests below recognise some of the checker's messages by their wording. If core.js rewords one, a pattern would silently match
+/* The tests below recognize some of the checker's messages by their wording. If core.js rewords one, a pattern would silently match
    nothing and the comparison would test nothing; so each phrase must still be in core.js. */
 {
   const coreText = read('core.js');

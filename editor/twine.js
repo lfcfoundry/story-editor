@@ -1584,7 +1584,7 @@ function twineEffects(ops, F, cx, acc) {
         vi.values.forEach(v => vi.valueIds[v] && (v === r.v ? twineEffGive : twineEffTake)(simple, vi.valueIds[v]));
       }
     } else {
-      // numbers are folded afterwards, once the whole page is known (see twineNumFold): the order of the changes matters
+      // numbers are folded afterward, once the whole page is known (see twineNumFold): the order of the changes matters
       if (op.op === 'set' && vi.hi - vi.lo > 12) {
         acc.todo = true;
         acc.notes.push(`${op.name}: a number that is set to a fixed value and can have more than 13 values`);

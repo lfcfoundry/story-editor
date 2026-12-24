@@ -5,6 +5,7 @@ Newest first, one plain line for each change you will notice. Dates are 2026 (mo
 Releases since October 17 are tested in Firefox, Chromium, WebKitGTK and GNOME Web.
 
 ## December 24
+- All wording in the editor now uses American spelling, for example "grayed out".
 - Find and replace can now look for close spellings (each one listed, with a tick, before anything changes) and for patterns.
 
 ## December 23

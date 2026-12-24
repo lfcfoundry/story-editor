@@ -75,7 +75,7 @@
 .kl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /*@part locks*/
-/* Locked choices: greyed out, with the reason under the label */
+/* Locked choices: grayed out, with the reason under the label */
 .kl-choices button .kl-why{display:block;font-weight:400;font-size:.82em;color:var(--muted);margin-top:2px}
 .kl-choices button.locked{cursor:not-allowed;color:var(--muted);border-inline-start-color:var(--line);background:transparent}
 .kl-choices button.locked:hover{background:transparent;color:var(--muted)}

@@ -78,7 +78,7 @@ await ed.keyboard.press('Escape');
 const rp=await ctx.newPage();rp.on('pageerror',e=>errs.push('RP '+e.message));await rp.goto(FILE+'#report');await rp.waitForTimeout(1500);
 ok(await rp.isVisible('dialog textarea[aria-label="Speed report"]'),'#report in the address opens the speed report');await rp.close();
 
-/* ---------- 3. map zoom: scaled by transform first, real size set afterwards ---------- */
+/* ---------- 3. map zoom: scaled by transform first, real size set afterward ---------- */
 await ed.click('#tabs [data-tab="map"]');await ed.waitForTimeout(600);
 const zoom0=await ed.evaluate(()=>({w:+document.querySelector('.mapbox svg').getAttribute('width'),lab:document.querySelector('.mapbox').parentElement.innerText.match(/\d+%/)?.[0]}));
 const zbtn=ed.locator('button[title="Zoom in"], button[aria-label="Zoom in"]').first();

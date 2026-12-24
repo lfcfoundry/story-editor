@@ -13,7 +13,7 @@ const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
   ok(await pg.locator('g.node.run').count()>=1, 'runs fold by default');
   ok((await pg.locator('button[aria-label="Merge"]').getAttribute('aria-pressed'))==='true', 'Merge on by default');
   await hog.hover(); await pg.waitForTimeout(150);
-  ok(await pg.locator('.mapbox.nh').count()===1, 'hover lights neighbours');
+  ok(await pg.locator('.mapbox.nh').count()===1, 'hover lights neighbors');
   const lit = await pg.locator('g.node.nh-on').count(); ok(lit>=5, `lit pages ${lit}`);
   console.log('   count:', await pg.locator('.mapcount').innerText());
   await pg.mouse.move(5,900); await pg.waitForTimeout(150);
@@ -37,9 +37,9 @@ const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
   ok(await pg.locator('g.foldbtn').count()===1, 'opened run shows Fold button');
   await pg.locator('g.foldbtn').click(); await pg.waitForTimeout(250);
   ok(await pg.locator('g.node.run').count()===runs, 'refolded');
-  // colours
+  // colors
   for (const c of ['odds','heat']) { await pg.click(`button[aria-label="Color by ${c==='odds'?'ending odds':'playtest heat'}"]`); await pg.waitForTimeout(300); await pg.screenshot({path:`work/shots/col-${c}.png`}); }
-  const opts = await pg.locator('[aria-label="Color the pages by"] button').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label'))); console.log('   colour options', opts.join(' | '));
+  const opts = await pg.locator('[aria-label="Color the pages by"] button').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label'))); console.log('   color options', opts.join(' | '));
   await pg.click('button[aria-label="Follow an object, state or number"]'); await pg.waitForTimeout(150); await pg.locator('.ctxmenu button, .ctx button, [role=menu] [role=menuitem], [role=menu] button').nth(2).click(); await pg.waitForTimeout(300); await pg.screenshot({path:'work/shots/col-track.png'});
   ok(await pg.locator('g.node.tk').count()>0, 'track marks pages');
   await pg.click('button[aria-label="Color by page type"]');

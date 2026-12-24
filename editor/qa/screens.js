@@ -1,4 +1,4 @@
-/* Big screens and phones on their side: the big-screen text scale-up keeps the page inside the window and the Map's pointer maths exact;
+/* Big screens and phones on their side: the big-screen text scale-up keeps the page inside the window and the Map's pointer math exact;
    a short touch screen gets the phone layout with the tabs in a rail on the left.
    Usage: node screens.js [chromium|firefox]   Copyright (c) 2026 LFC Foundry. MIT License. */
 const which = process.argv[2] || 'firefox'; const B = require('./engine').pick(which);
