@@ -1212,6 +1212,7 @@ function renderMain() {
   main.textContent = '';
   main.className = `v-${view}${mainWide ? ' wide' : ''}`;
   document.body.dataset.view = view;
+  readerSoon();
   if (view === 'write') renderWrite(main);
   else if (view === 'map') renderMap(main);
   else if (view === 'items') renderItems(main);

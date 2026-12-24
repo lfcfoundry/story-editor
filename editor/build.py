@@ -19,7 +19,7 @@ Sources, in the order they appear in the finished file:
   field-report.js (the shared module, first so start-up errors are seen), core.js, checkwalk.js, checkworker.js, maplayout.js, twine.js, routes.js, changes.js, helpers.js
                                 PART 1: story model, game rules, checker, export; map layout; Twine import (global functions)
   player.js                     PART 2: plays a story (global function)
-  ui1-state.js ... ui5-app.js   PART 3, wrapped in one function so it leaks nothing
+  ui1-state.js ... ui5-app.js (ui4-reader.js is the reader window)   PART 3, wrapped in one function so it leaks nothing
 """
 import base64, json, os, re, sys, datetime, subprocess
 from zoneinfo import ZoneInfo
@@ -81,7 +81,7 @@ GAME = json.loads(subprocess.run(["node", HERE + "build-game.mjs"], capture_outp
 # "<" is escaped so no text can end the tag early. buildGameHtml (core.js) writes into each game only the pieces its story uses.
 GAME_PARTS = json.dumps(GAME, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
-UI_PARTS = ["savekit-durable.js", "ui1-state.js", "ui2-widgets.js", "ui3-write.js", "ui4-map.js", "ui4-views.js", "ui4-speed.js", "ui4-status.js", "ui4-helpers.js", "ui4-phone.js", "translate.js", "ui5-app.js"]
+UI_PARTS = ["savekit-durable.js", "ui1-state.js", "ui2-widgets.js", "ui3-write.js", "ui4-map.js", "ui4-views.js", "ui4-speed.js", "ui4-status.js", "ui4-helpers.js", "ui4-phone.js", "ui4-reader.js", "translate.js", "ui5-app.js"]
 
 # ---- the example story, as compact JSON (it is data; the readable copy is keepers-light.project.json).
 #      "<" is escaped so no text can end the tag early.

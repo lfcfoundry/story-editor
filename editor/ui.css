@@ -200,9 +200,9 @@ textarea.in.mono{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace}
 /* Row 1: the page bar sticks to the top while the page scrolls under it */
 .pagebar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
 .pbrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pbrow .namein{flex:2 1 200px;min-width:0;font:650 1.15rem var(--sans);padding:5px 8px}
+.pbrow .namein{flex:2 1 120px;min-width:0;font:650 1.15rem var(--sans);padding:5px 8px}
 .pbrow .seg{flex:0 0 auto}
-.pbrow #pheading{flex:3 1 220px;min-width:0}
+.pbrow #pheading{flex:3 1 140px;min-width:0}
 @media (max-width:600px){.pbrow #pheading{flex-basis:120px}}
 /* Row 2: the three effect boxes */
 .effects{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
@@ -977,3 +977,10 @@ body[data-view=play] #stats{display:none}
 .menu .pop .sizerow button{flex:1 1 0;min-width:0;min-height:40px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:4px 0;line-height:1}
 .menu .pop .sizerow button.on{background:var(--lampbg);border-color:var(--lamp);font-weight:700}
 .menu .pop .sizerow .sz-s{font-size:.8rem}.menu .pop .sizerow .sz-m{font-size:1rem}.menu .pop .sizerow .sz-l{font-size:1.25rem}.menu .pop .sizerow .sz-x{font-size:1.55rem}
+
+/* The reader window needs two windows side by side, so phones and tablets do not get the button. */
+@media (max-width: 820px), (pointer: coarse) and (max-height: 500px), (hover: none) and (pointer: coarse) {
+  .readerbtn {
+    display: none;
+  }
+}

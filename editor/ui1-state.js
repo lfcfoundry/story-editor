@@ -673,6 +673,7 @@ function commit(key, page) {
   persistSoon();
   scheduleCheck();
   renderTopSoon();
+  readerEdit(page);
 }
 /** Redraws the top bar (title, undo, tabs, totals) at most once per frame, however fast the person types. */
 let topQueued = false;
