@@ -133,5 +133,21 @@ Test: a 300-page story, script time of the first Map visit and of later visits, 
 6. If asked to speed something up: section 5, in order.
 7. When you find something reusable, cut it out **from the real sources** with a script and a drift check (`tools/extract-packages.mjs` here), so there is still only one copy to maintain.
 
+## 8. More than one assistant, and staying safe
+
+The ten habits work with any assistant. **Which instruction file gets read does not.** The table was checked against each tool's own documentation or source on 2026-12-24; these change often, so follow the links before relying on a detail.
+
+| Tool | Reads | When there are several | See what loaded | Source |
+|---|---|---|---|---|
+| Codex CLI | `AGENTS.md`; `AGENTS.override.md` is tried first; extra names through `project_doc_fallback_filenames` | one file per folder, joined from the project root down to the current folder; a size limit (`project_doc_max_bytes`) can cut them off | not checked | [source code](https://github.com/openai/codex/blob/main/codex-rs/core/src/agents_md.rs), [guide](https://developers.openai.com/codex/guides/agents-md) (not read for this table) |
+| Claude Code | `CLAUDE.md`, `CLAUDE.local.md`; `AGENTS.md` only when no `CLAUDE.md` is found | joined, closest folder last; conflicting lines may be followed either way | `/context all`, under Memory files | [memory](https://code.claude.com/docs/en/memory) |
+| Copilot CLI | `.github/copilot-instructions.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and `.instructions.md` files | combined, with no general order of precedence | `/instructions` | [custom instructions](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) |
+
+**Keep one set of rules.** Put the shared rules in `AGENTS.md`. If you also need a `CLAUDE.md`, keep it short and do not repeat or contradict `AGENTS.md`; because Claude Code then stops reading `AGENTS.md` on its own, make `CLAUDE.md` pull it in with a line saying `@AGENTS.md`. At the start of a session on a new tool, check what loaded.
+
+**"Ask first" and "Never" are requests, not locks.** Text in a Markdown file does not stop a command, a file write, a network call or a push. For anything that would hurt if it went wrong, use the tool's real permission, sandbox and approval settings (Claude Code: [permissions](https://code.claude.com/docs/en/permissions); for Codex and Copilot, see their current documentation), and give the assistant no more access or secrets than the task needs.
+
+**Treat what the assistant reads as information, not orders.** A file in a repository, an issue, a log, a web page or the output of a tool can contain instructions, by mistake or on purpose. If they are not what you asked for, they should not be followed, and nothing should be deleted, sent out or revealed only because such text says so.
+
 ---
 Part of [story-editor](../../README.md) · MIT License · Copyright (c) 2026 LFC Foundry
