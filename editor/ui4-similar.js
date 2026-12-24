@@ -16,6 +16,12 @@ function copyKey(a, b) {
   return `copy|${(n >>> 0).toString(36)}`;
 }
 
+/** The opening words of a paragraph, cut at a word, for the note to quote. */
+function copyStart(text) {
+  const t = text.replace(/\s+/g, ' ');
+  return t.length <= 70 ? `“${t}”` : `“${t.slice(0, 71).replace(/ [^ ]*$/, '')}…”`;
+}
+
 /** The notes as they are now; starts a new scan if the story has changed since. */
 function copyNotesNow() {
   if (copyFor !== cur) copyScan(cur);
@@ -75,7 +81,7 @@ async function copyScan(story) {
       b = paras[m.b];
     if (a.p === b.p && (a.alt || b.alt)) continue;
     const msg = a.p === b.p ? `${named(a.p)} has two paragraphs that are almost the same.` : `${named(a.p)} and ${named(b.p)} have almost the same paragraph.`;
-    found.push({ pid: a.p.id, pid2: a.p === b.p ? null : b.p.id, kind: 'copy', key: copyKey(a.text, b.text), msg });
+    found.push({ pid: a.p.id, pid2: a.p === b.p ? null : b.p.id, kind: 'copy', key: copyKey(a.text, b.text), msg, quote: copyStart(a.text) });
   }
   const before = copyNotes.map(x => x.msg).join('\n');
   copyNotes = found;

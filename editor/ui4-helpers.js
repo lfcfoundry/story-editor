@@ -172,7 +172,7 @@ function writingCard() {
       const p = it.pid ? byId(it.pid) : null;
       box.appendChild(
         h('div', { class: it.pid2 ? 'issue note two' : 'issue note' }, [
-          h('div', { class: 't', text: it.msg }),
+          h('div', { class: 't' }, [it.msg, it.quote ? h('div', { class: 'hint', text: it.quote }) : null]),
           p ? h('button', { class: 'btn small', type: 'button', text: it.pid2 ? `Open ${shortName(p)}` : 'Open page', title: `Open “${pname(p)}” in the Write tab`, onclick: () => openPage(p) }) : null,
           it.pid2 && byId(it.pid2) ? h('button', { class: 'btn small', type: 'button', text: `Open ${shortName(byId(it.pid2))}`, title: `Open “${pname(byId(it.pid2))}” in the Write tab`, onclick: () => openPage(byId(it.pid2)) }) : null,
           h('button', {

@@ -28,6 +28,7 @@ const SETTINGS = JSON.stringify({ chosen: true, remember: true, advanced: { writ
   await pg.evaluate(() => [...document.querySelectorAll('#tabs button')].find(x => x.textContent.includes('Check')).click());
   let n = await until(n => n.some(t => /almost the same/.test(t)));
   ok(n.filter(t => /almost the same/.test(t)).length === 1 && /have almost the same paragraph/.test(n.join()), 'the half-edited copy is reported once, the intended alternative is not: ' + n.filter(t => /same/.test(t)).join(' | '));
+  ok(n.some(t => /almost the same paragraph\.“The supply boat/.test(t)), 'the warning quotes how the paragraph starts');
   ok(n.some(t => /Margrit.*Margaret/.test(t)), 'the two-letter name slip is reported');
   await pg.evaluate(() => [...document.querySelectorAll('.notes .issue')].find(x => /almost the same/.test(x.textContent)).querySelectorAll('button')[2].click());
   await pg.waitForTimeout(500);
