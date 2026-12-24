@@ -89,7 +89,7 @@ build; raise the ceiling in `BUDGETS` (build.py) on purpose, with a reason, or t
 - **Small games.** Exports leave out editor-only data and default values, and carry minified code and styles; a
   25-page story is about 44 KB, of which the embedded typeface is about 17 KB (about 28 KB when the story uses accented letters).
 - **Lite exports.** A game carries only the features its story uses. The player is a small core plus one module per
-  optional feature (Given questions, Back, dice checks, greyed-out choices, number bars, endings count, the Aa panel;
+  optional feature (Given questions, Back, dice checks, grayed-out choices, number bars, endings count, the Aa panel;
   `klFeat…` in `player.js`), with matching styles in sections of `game.css`. `klFeatures()` in `core.js` picks the modules from
   the story, `build-game.mjs` minifies each piece on its own, and `buildGameHtml` writes only the chosen ones, the chosen color
   preset, and the small typeface when the story's characters allow it. `contract.mjs` checks that the modules, styles and
@@ -120,7 +120,7 @@ build; raise the ceiling in `BUDGETS` (build.py) on purpose, with a reason, or t
   tasks and every error are always kept in memory (frames, the last 3,600, from the Record frames button in the window, because an always-running frame loop slowed the Map's first frames in Firefox); the editor adds tab-switch, checker and map timings. The report holds timings
   and device details, never story text, and nothing is sent anywhere.
 - **Map speed (Oct 8).** Two rounds, each proved to give identical output. (1) Scoring and counting: `mapMetrics` takes a `quick` flag (the toolbar
-  asks only for what it shows), keeps the full scores per layout (`L._centers`, `L._metrics`), finds neighbours with a short sorted list, and
+  asks only for what it shows), keeps the full scores per layout (`L._centers`, `L._metrics`), finds neighbors with a short sorted list, and
   `playtestCount` counts by page number and builds the name strings once. (2) The simulated players (`playtest`): per page, once, it works out
   which choices lead anywhere, whether any choice or paragraph has a condition, and whether arriving changes anything, and skips the game's
   rule only when that is certain; the rules themselves are untouched. A cleaned-up story stores "no changes" as `{}` (truthy), so the checks
@@ -208,7 +208,7 @@ is delivered. The build itself already runs the contract test, the font check, t
 ## Saving
 
 Stories autosave in the browser. Save (Ctrl+S) writes a `.story.json` file; in Chrome and Edge the editor
-remembers that file and writes straight to it afterwards. Firefox and Safari download a copy instead.
+remembers that file and writes straight to it afterward. Firefox and Safari download a copy instead.
 
 ## Credits and attributions
 

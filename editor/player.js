@@ -19,7 +19,7 @@
    FEATURES ARE MODULES. klPlayer is the core: pages, choices, items, Given answers, the recap, saving, Start over, keys.
    Everything optional is a separate function, klFeat<Name>(P), that adds itself to the core through hooks:
      ask      the Given questions asked before page one          back     the Back button and its rules
-     dice     skill checks: the roll, its note and the odds       locks    greyed-out choices with a reason
+     dice     skill checks: the roll, its note and the odds       locks    grayed-out choices with a reason
      bars     the bars for numbers                                tracker  "Endings found: 1 of 8"
      comfort  the Aa reading panel
    An exported game carries only the modules its story uses (klFeatures() in core.js decides; build-game.mjs and
@@ -388,7 +388,7 @@ function klPlayer(root, story, opts = {}) {
       klShown(p, state.flags).forEach(c => {
         if (!byId[c.to] || (c.check && !byId[c.check.fail])) return;
         const ok = klCondOk(c, state.flags);
-        if (!ok && !P.locked) return; // a choice that cannot be picked is hidden unless the locks module is there to grey it out
+        if (!ok && !P.locked) return; // a choice that cannot be picked is hidden unless the locks module is there to gray it out
         const li = el('li');
         const b = el('button', '', c.label);
         b.type = 'button';
@@ -662,7 +662,7 @@ function klFeatDice(P) {
   });
 }
 
-/** locks: a choice the player cannot pick yet is shown greyed out, with a reason (the author's own, or what is missing). */
+/** locks: a choice the player cannot pick yet is shown grayed out, with a reason (the author's own, or what is missing). */
 function klFeatLocks(P) {
   /** The words a locked choice shows under its label. */
   function why(c, flags) {

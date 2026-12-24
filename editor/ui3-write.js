@@ -669,13 +669,13 @@ function condLine(c, o) {
     })
   );
   if (o.lock && (c.needs.length || c.forbid.length) && (adv('write') || c.lock)) {
-    /* show the choice greyed out, with the reason, instead of hiding it */
+    /* show the choice grayed out, with the reason, instead of hiding it */
     kids.push(
       h(
         'label',
         {
           class: 'chk',
-          title: 'Instead of hiding the choice, show it greyed out with a short reason, so the player knows something is waiting for them.'
+          title: 'Instead of hiding the choice, show it grayed out with a short reason, so the player knows something is waiting for them.'
         },
         [
           h('input', {
@@ -686,7 +686,7 @@ function condLine(c, o) {
               refresh();
             }
           }),
-          'Show greyed out'
+          'Show grayed out'
         ]
       )
     );
@@ -697,7 +697,7 @@ function condLine(c, o) {
           value: c.why || '',
           maxlength: 120,
           placeholder: 'Reason (optional; made up for you if empty)',
-          'aria-label': 'Reason shown on the greyed-out choice',
+          'aria-label': 'Reason shown on the grayed-out choice',
           oninput: function (e) {
             c.why = e.target.value;
             commit(`why:${c.label}`);

@@ -563,7 +563,7 @@ function klWalkRun(wide, a, W) {
     }
     return seenSet.has(W === 1 ? pi * 1073741824 + fl : (BigInt(pi) << 64n) | fl);
   };
-  /** Puts the bookkeeping into the sets and maps analyzeRun reads afterwards, in the order the JavaScript loop would have made them. */
+  /** Puts the bookkeeping into the sets and maps analyzeRun reads afterward, in the order the JavaScript loop would have made them. */
   out.fill = t => {
     for (let pi = 0; pi < np; pi++) if (reached[pi]) t.reachedPage.add(pi);
     blockKey.forEach((k, i) => {

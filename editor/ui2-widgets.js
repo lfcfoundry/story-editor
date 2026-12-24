@@ -921,7 +921,7 @@ function pickerMatches(q) {
   return out.map(x => x.p);
 }
 /**
- * Opens the picker. o = { anchor (element to sit under, or none to centre), title, current (page id shown first),
+ * Opens the picker. o = { anchor (element to sit under, or none to center), title, current (page id shown first),
  * newLabel (name for a new page), newFirst (put "new page" first when nothing is typed), allowNew,
  * onPick(page), onNew(name) }.
  */

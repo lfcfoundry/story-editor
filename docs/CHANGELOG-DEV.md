@@ -2,6 +2,17 @@
 
 What changed in each release, newest first, for developers, in three depths: **Quick** (what changed), **Details** (the numbers with the browsers named) and **Deep** (design reasons, tests, what was tried). Users read [CHANGELOG.md](CHANGELOG.md) instead: one plain line per change. Releases since October 17 are tested in Firefox, Chromium and WebKitGTK; the browsers and versions are named in each Deep entry.
 
+## 2026-12-24 · American spelling
+
+### Quick
+- Wording only: American spelling in the editor, packages, docs and comments. No behavior change in the editor.
+
+### Details
+story-check 1.1.2 and story-format 2.0.1. story-format's built files were stale after the lfc-regex find change and are rebuilt. `tools/docs-drift.mjs` now accepts the two bundle names that CLAUDE.md mentions.
+
+### Deep
+Tested in: Node checks (`npm test`), and the built editor opened in the three test browsers.
+
 ## 2026-11-20 · Landing page and README: editor size corrected to 320 KB
 
 ### Quick
@@ -332,7 +343,7 @@ All took 4 rounds; some were marked noisy, but every interval is far below 1.
 - Found while looking at what `renderList` costs per redraw: the sort was a hidden cost only in A to Z mode (written order and story order do not sort by name).
 - The kept order is dropped when another order is shown, so it never holds a closed story's pages.
 - No other `localeCompare` with options in our repositories.
-- `qa/write1.js` gains three checks (3 browsers): a page renamed key by key moves to the top, renamed pages move to the end with numbers in order (Zz9 before Zz10), and two names that differ only in capitals keep the story's order. The pages get their old names back afterwards.
+- `qa/write1.js` gains three checks (3 browsers): a page renamed key by key moves to the top, renamed pages move to the end with numbers in order (Zz9 before Zz10), and two names that differ only in capitals keep the story's order. The pages get their old names back afterward.
 - **Tested in:** Firefox 158.0, ungoogled Chromium 155.0.8059.39, WebKitGTK 2.52.6: `write1`, `phone` pass.
 
 ## 2026-10-31 · Writing notes keep their name and word totals between checks
@@ -898,7 +909,7 @@ Ctrl+K runs actions
 Map key remembers shown or hidden
 
 ### Deep
-**Map key remembers shown or hidden** (`prefs.mapKey` in `ui1-state.js`, saved on toggle in `ui4-map.js`). First visit unchanged (open on wide screens, closed on phones); afterwards as left, reload included; follows Remember preferences. New suite `mapkey` (fails 1 on the old build, 0 now). Full run (Firefox, Chromium, WebKitGTK): 127 suites, 127 pass, 585 s. **Tested in:** Firefox 158.0, ungoogled Chromium 155.0.8059.39, WebKitGTK 2.52.6.
+**Map key remembers shown or hidden** (`prefs.mapKey` in `ui1-state.js`, saved on toggle in `ui4-map.js`). First visit unchanged (open on wide screens, closed on phones); afterward as left, reload included; follows Remember preferences. New suite `mapkey` (fails 1 on the old build, 0 now). Full run (Firefox, Chromium, WebKitGTK): 127 suites, 127 pass, 585 s. **Tested in:** Firefox 158.0, ungoogled Chromium 155.0.8059.39, WebKitGTK 2.52.6.
 
 ## 2026-10-24 · tooling
 
@@ -1487,10 +1498,10 @@ Checks rebuilt for Firefox 158 only (#65): quick about 1 minute, full about 3.5 
 ## 2026-10-08 · Changed
 
 ### Quick
-Map scoring and counting (#67): the toolbar's quick score, layout scores kept per picture, short sorted list for nearest neighbours, visits counted by page number.
+Map scoring and counting (#67): the toolbar's quick score, layout scores kept per picture, short sorted list for nearest neighbors, visits counted by page number.
 
 ### Deep
-Map scoring and counting (#67): the toolbar's quick score, layout scores kept per picture, short sorted list for nearest neighbours, visits counted by page number. First visit 511 to 430 ms (Chromium) and 797 to 527 ms (Firefox); later visits 165 to 72 ms and 280 to 70 to 100 ms. Identical output (qa/map-equiv.mjs, qa/count-equiv.mjs). **Tested in:** not recorded for this build. Standing practice then: the quick tier on Firefox 158 and the full tier on Firefox 158 and then Chromium (Chromium version not recorded).
+Map scoring and counting (#67): the toolbar's quick score, layout scores kept per picture, short sorted list for nearest neighbors, visits counted by page number. First visit 511 to 430 ms (Chromium) and 797 to 527 ms (Firefox); later visits 165 to 72 ms and 280 to 70 to 100 ms. Identical output (qa/map-equiv.mjs, qa/count-equiv.mjs). **Tested in:** not recorded for this build. Standing practice then: the quick tier on Firefox 158 and the full tier on Firefox 158 and then Chromium (Chromium version not recorded).
 
 ## 2026-10-08 · Fixed
 

@@ -133,7 +133,7 @@ function showSpeedReport() {
           class: 'btn',
           type: 'button',
           text: 'Record frames',
-          title: 'Start counting frames (smoothness) from now; open this report again afterwards. Earlier errors are cleared by this.',
+          title: 'Start counting frames (smoothness) from now; open this report again afterward. Earlier errors are cleared by this.',
           onclick: () => {
             fieldReport.stop();
             fieldReport = startFieldReport(true);

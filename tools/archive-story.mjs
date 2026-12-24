@@ -33,7 +33,7 @@ const P = (id, name, blocks, o = {}) => {
   pages.push(p);
   return p;
 };
-/* C(page, label, to, options): options are n (needs), f (forbid), gives, takes, adds, check, why (shown greyed out instead of hidden) */
+/* C(page, label, to, options): options are n (needs), f (forbid), gives, takes, adds, check, why (shown grayed out instead of hidden) */
 const C = (p, label, to, o = {}) =>
   p.choices.push({ label, to, needs: o.n || [], forbid: o.f || [], gives: o.gives || [], takes: o.takes || [], adds: o.adds || {}, check: o.check || null, lock: !!o.why, why: o.why || '' });
 const tide = n => `t:i_tide:${n}`;

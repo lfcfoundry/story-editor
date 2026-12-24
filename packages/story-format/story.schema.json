@@ -133,7 +133,7 @@
                     }
                   ]
                 },
-                "lock": { "type": "boolean", "description": "show greyed out (with `why`) while its conditions are not met, instead of hiding it" },
+                "lock": { "type": "boolean", "description": "show grayed out (with `why`) while its conditions are not met, instead of hiding it" },
                 "why": { "type": "string" }
               }
             }

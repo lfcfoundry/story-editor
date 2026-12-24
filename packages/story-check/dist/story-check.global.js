@@ -870,7 +870,7 @@ var StoryCheck = (() => {
         if (c.lock && !c.needs.length && !c.forbid.length)
           W(
             p.id,
-            `The choice ${q(c.label || "unnamed")} on ${label(p)} is set to show greyed out, but it has no “Only if” conditions, so it is never greyed out.`
+            `The choice ${q(c.label || "unnamed")} on ${label(p)} is set to show grayed out, but it has no “Only if” conditions, so it is never grayed out.`
           );
       });
     });
@@ -1500,7 +1500,7 @@ var StoryCheck = (() => {
             if (byId[c.to] && !shownChoice.has(`${pi}:${ci}`))
               W(
                 p.id,
-                c.lock ? `The choice ${q(c.label || "unnamed")} on ${label(p)} is greyed out for every player and never becomes available: no player who gets here meets its conditions (${condSummary(c, iname).replace(/^Only if /, "")}).` : `The choice ${q(c.label || "unnamed")} on ${label(p)} never appears: no player who gets here meets its conditions (${condSummary(c, iname).replace(/^Only if /, "")}).`
+                c.lock ? `The choice ${q(c.label || "unnamed")} on ${label(p)} is grayed out for every player and never becomes available: no player who gets here meets its conditions (${condSummary(c, iname).replace(/^Only if /, "")}).` : `The choice ${q(c.label || "unnamed")} on ${label(p)} never appears: no player who gets here meets its conditions (${condSummary(c, iname).replace(/^Only if /, "")}).`
               );
             const rl = rolled.get(`${pi}:${ci}`);
             if (c.check && rl && rl !== 3) {

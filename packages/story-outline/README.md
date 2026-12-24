@@ -81,7 +81,7 @@ Types: [index.d.ts](index.d.ts).
 
 ## How it differs from what exists
 
-Twine's Twee 3 and Ink are also plain text, but each has its own syntax for links and logic to learn, as I understand them. An outline has none: it is how people already list a branching plot. It makes pages and choices only. Items, numbers, dice and conditions are added afterwards in the editor or in the data.
+Twine's Twee 3 and Ink are also plain text, but each has its own syntax for links and logic to learn, as I understand them. An outline has none: it is how people already list a branching plot. It makes pages and choices only. Items, numbers, dice and conditions are added afterward in the editor or in the data.
 
 ## Limits
 

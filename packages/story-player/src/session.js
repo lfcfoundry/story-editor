@@ -3,7 +3,7 @@
 
      const s = createSession(project, { rng: Math.random, givens: { <givenId>: <answerItemId> } });
      s.text        the paragraphs the player sees on this page
-     s.choices     [{ index, label, locked, why, odds }]  (locked ones are shown greyed out and cannot be picked)
+     s.choices     [{ index, label, locked, why, odds }]  (locked ones are shown grayed out and cannot be picked)
      s.choose(0)   move on; returns { roll, passed } for a dice check, otherwise {}
      s.ended       true on an ending page
 

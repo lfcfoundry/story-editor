@@ -59,7 +59,7 @@ if (ENGINE_SRC) {
   } catch (e) { /* different Playwright layout: waits stay fixed */ }
 }
 /* CHROMIUM_PATH names the Chromium to drive (the approved ungoogled build). If it is set, that program is used or the run stops: there is no quiet
-   fallback to Playwright's own Chromium, because a run labelled with one browser must really be that browser. Without it, Playwright's stock Chromium
+   fallback to Playwright's own Chromium, because a run labeled with one browser must really be that browser. Without it, Playwright's stock Chromium
    is used and qa.js says so on its first line. */
 const CHROMIUM_PATH = process.env.CHROMIUM_PATH || '';
 if (CHROMIUM_PATH && !require('fs').existsSync(CHROMIUM_PATH)) throw new Error('CHROMIUM_PATH is set to ' + CHROMIUM_PATH + ' but there is no such file; refusing to fall back to another Chromium');

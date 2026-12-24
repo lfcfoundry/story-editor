@@ -18,7 +18,7 @@ const page=async n=>{const pr=await P();return pr.passages.find(p=>p.name===n)};
 /* A drag that waits for the page's own events instead of guessing time. Playwright decides in Chromium whether a drag has started with a zero-delay check right after
    the first move; under load the page's dragstart comes later, so it never sends the drag events (the page sees dragstart and nothing else: no dragenter, dragover or drop;
    found by logging events in 240 drags with a full run beside them, about 4% failed). So: press, nudge until the page reports dragstart, move onto the target, and
-   release only when a dragover has landed on its centre. Only Chromium has this problem (Firefox and WebKit run their own drags and do not take this route); still retried (and says so) in case something else goes wrong. */
+   release only when a dragover has landed on its center. Only Chromium has this problem (Firefox and WebKit run their own drags and do not take this route); still retried (and says so) in case something else goes wrong. */
 const boxOf=async sel=>{for(let k=0;k<40;k++){try{await pg.locator(sel).first().scrollIntoViewIfNeeded({timeout:1000});const b=await pg.locator(sel).first().boundingBox();if(b)return b;}catch(e){}await pg.waitForTimeout(50);}throw new Error('no box for '+sel);};
 const gatedDrag=async(from,to)=>{
   await pg.evaluate(()=>{window.__dl=window.__dl||{start:0,x:-1,y:-1};if(!window.__dlOn){window.__dlOn=1;document.addEventListener('dragstart',()=>window.__dl.start++,true);document.addEventListener('dragover',e=>{window.__dl.x=e.clientX;window.__dl.y=e.clientY},true);}window.__dl.start=0;window.__dl.x=-1;window.__dl.y=-1;});

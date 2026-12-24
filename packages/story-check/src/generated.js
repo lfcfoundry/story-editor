@@ -750,7 +750,7 @@ function klVisibleChoices(p, flags) {
 }
 
 
-/** The choices of page `p` that appear at all: usable ones, plus locked ones (shown greyed out) that cannot be used yet. */
+/** The choices of page `p` that appear at all: usable ones, plus locked ones (shown grayed out) that cannot be used yet. */
 function klShown(p, flags) {
   return (p.choices || []).filter(c => c.lock || klCondOk(c, flags));
 }
@@ -1146,7 +1146,7 @@ function analyzeRun(project, limit, prune) {
       if (c.lock && !c.needs.length && !c.forbid.length)
         W(
           p.id,
-          `The choice ${q(c.label || 'unnamed')} on ${label(p)} is set to show greyed out, but it has no “Only if” conditions, so it is never greyed out.`
+          `The choice ${q(c.label || 'unnamed')} on ${label(p)} is set to show grayed out, but it has no “Only if” conditions, so it is never grayed out.`
         );
     });
   });
@@ -1849,7 +1849,7 @@ function analyzeRun(project, limit, prune) {
             W(
               p.id,
               c.lock
-                ? `The choice ${q(c.label || 'unnamed')} on ${label(p)} is greyed out for every player and never becomes available: no player who gets here meets its conditions (${condSummary(c, iname).replace(/^Only if /, '')}).`
+                ? `The choice ${q(c.label || 'unnamed')} on ${label(p)} is grayed out for every player and never becomes available: no player who gets here meets its conditions (${condSummary(c, iname).replace(/^Only if /, '')}).`
                 : `The choice ${q(c.label || 'unnamed')} on ${label(p)} never appears: no player who gets here meets its conditions (${condSummary(c, iname).replace(/^Only if /, '')}).`
             );
           const rl = rolled.get(`${pi}:${ci}`);

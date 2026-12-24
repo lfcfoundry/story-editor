@@ -117,7 +117,7 @@ Everything in this list was chosen with the owner as "make the phone UI more use
 - **Typing mode** (4.3).
 - **The pinned "+ Choice / Play" bar** sits above the tab bar when not typing.
 - **Bigger targets**: icon buttons 40 px; small buttons about 34 px tall; Story Page Map icons 38×36 px; checkboxes and radios 20 px; segmented switch buttons at least 36 px; grips (the ⋮⋮ drag handle) padded to a finger. Menus' items 12 px padding.
-- **The small grey hint lines that explain mouse actions** (`.hint.tip`) are hidden; the Items list's own hint says "tap = Gets · press and hold = more" instead.
+- **The small gray hint lines that explain mouse actions** (`.hint.tip`) are hidden; the Items list's own hint says "tap = Gets · press and hold = more" instead.
 - **Wording**: the first-time tour, the Quick guide and menus say "tap" and "press and hold", never "click", "Ctrl", "Shift+click", "right-click" or "hover". The guide gains a "Using a phone or tablet" section at the top. Sentences with shortcuts exist in two versions, chosen by `touchOnly()` (the guide's `line()` takes either a string or `[computerText, touchText]`).
 - **Press and hold replaces right-click** everywhere a right-click menu exists (pages in the list and on the Story Page Map, items, choices, the Story Page Map background). An item's menu has Gets and Loses (or "Add a change" for a number) because Shift+click does not exist.
 - **Drag has a menu equivalent** everywhere.

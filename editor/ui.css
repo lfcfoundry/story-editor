@@ -968,7 +968,7 @@ body[data-view=play] #stats{display:none}
 }
 
 /* Big screens (a 27-inch QHD or a 4K monitor at 100%): the text and everything sized in rem is drawn 25% larger, so it reads as easily as on a laptop.
-   Sizes only; nothing is scaled with zoom, so the Map and every drag keep their exact pointer maths. */
+   Sizes only; nothing is scaled with zoom, so the Map and every drag keep their exact pointer math. */
 @media (min-width:2200px) and (min-height:1200px){html{font-size:20px}body{font-size:18.75px}#side{width:300px}#itemside{width:270px}}
 
 /* The text size row in the Options menu: four sizes of "A", one tap each. */

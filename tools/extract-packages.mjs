@@ -22,7 +22,7 @@ const root = new URL('../', import.meta.url);
 const at = p => new URL(p, root).pathname;
 const read = p => readFileSync(at(p), 'utf8');
 const CHECK = process.argv.includes('--check');
-/* Where the packages are written: the repository, or in --check mode a scratch copy that is compared with the repository afterwards. */
+/* Where the packages are written: the repository, or in --check mode a scratch copy that is compared with the repository afterward. */
 const OUT = CHECK ? mkdtempSync(join(tmpdir(), 'pkgcheck-')) : at('');
 const written = [];
 
