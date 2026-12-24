@@ -1085,7 +1085,7 @@ function pagePicker(o) {
       closePicker(true);
     }
   });
-  pickerEl = h('div', { class: `picker${o.anchor ? '' : ' centre'}`, role: 'dialog', 'aria-label': o.title || 'Go to a page' }, [
+  pickerEl = h('div', { class: `picker${o.anchor ? '' : ' center'}`, role: 'dialog', 'aria-label': o.title || 'Go to a page' }, [
     h('div', { class: 'pk-top' }, [input]),
     list,
     prev,
