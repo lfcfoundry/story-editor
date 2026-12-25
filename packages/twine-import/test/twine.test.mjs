@@ -54,3 +54,8 @@ test('the author is exactly what the file names, and nobody else is ever put in'
 test('not a Twine story: plain-words refusal', () => {
   assert.throws(() => importTwine('just some words'), /does not look like a Twine story/);
 });
+
+test('Twine 1: a tab, a line break and a backslash in the words are read back as such', () => {
+  const r = importTwine('<div tiddler="Start" tags="">one\\ttwo\\nC:\\stemp</div>', { code: 'text' });
+  assert.equal(r.project.passages[0].blocks.map(b => b.text).join('\n'), 'one\ttwo\nC:\\temp');
+});

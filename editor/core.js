@@ -694,8 +694,9 @@ const LANG_MAX = 12;
 const LANG_NAME_MAX = 40;
 const LANG_CODE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
 const LANG_RTL = /^(ar|he|fa|ur|yi|ps|sd|ug|dv)$/i; // languages written right to left (the game sets dir from the code)
-const LANG_TEXT_MAX = 4000;
-const LANG_ENTRIES_MAX = 8000;
+/* far above any real story: these only stop a hostile file. (4,000 letters and 8,000 texts dropped or cut real translations without a word.) */
+const LANG_TEXT_MAX = 200000;
+const LANG_ENTRIES_MAX = 200000;
 /** The fixed words of the game itself that a translation can cover (the player calls T() on each). */
 const LANG_UI = ['The end.', 'Play again', 'Start over', 'Tap again to start over', 'Back', 'Roads not taken', 'Carrying:', 'Feeling / status:'];
 
@@ -3744,6 +3745,7 @@ function zippedPage(b64, title, header, sum) {
 /** A finished page as a zipped page (browser only: uses CompressionStream). Returns the page unchanged where that is not available. */
 async function zipPage(html) {
   if (typeof CompressionStream === 'undefined') return html;
+  html = html.replace(/[\ud800-\udfff]/gu, '\ufffd'); // half an emoji (a title cut to size) cannot be stored as UTF-8: the page would not match its fingerprint and would refuse to open
   try {
     const packed = new Uint8Array(await new Response(new Blob([html]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
     let bin = '';

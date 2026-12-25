@@ -164,6 +164,7 @@ function zippedPage(b64, title, header, sum) {
 /** A finished page as a zipped page (browser only: uses CompressionStream). Returns the page unchanged where that is not available. */
 async function zipPage(html) {
   if (typeof CompressionStream === 'undefined') return html;
+  html = html.replace(/[\ud800-\udfff]/gu, '\ufffd'); // half an emoji (a title cut to size) cannot be stored as UTF-8: the page would not match its fingerprint and would refuse to open
   try {
     const packed = new Uint8Array(await new Response(new Blob([html]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
     let bin = '';

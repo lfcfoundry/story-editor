@@ -63,6 +63,27 @@ const NOTE = 'Your newest changes were brought back';
   await pg.reload(); await start(); await pg.waitForTimeout(500);
   ok(await pg.evaluate(() => window.__editor.project.passages[0].name.endsWith(' later')), 'a copy older than the save is not used');
   ok(!(await toast()).includes(NOTE), 'and no notice shows');
+  /* 5. browser storage completely full (every app of the site shares it): the words still come back after a reload */
+  const fill = () => { let t = 'x'.repeat(1 << 20), i = 0; while (t.length) { try { localStorage.setItem('fill' + i++, t); } catch (e) { t = t.slice(0, t.length >> 1); } } };
+  await pg.goto(EDITOR); await start();
+  await pg.evaluate(() => localStorage.removeItem('story-editor-v1-backup')); // the spare would give up its room
+  await pg.evaluate(fill);
+  await pg.evaluate(() => { const e = window.__editor; e.project.passages[0].blocks[0].text += ' words in a full browser '.repeat(9); e.refresh(); e.persistNow(); }); await pg.evaluate(() => window.__editor.safeFlushed());
+  ok(!(await pg.evaluate(() => localStorage.getItem('story-editor-v1'))).includes('in a full browser'), 'full storage: the usual save has no room');
+  await pg.evaluate(() => { window.addEventListener('beforeunload', e => e.stopImmediatePropagation(), true); });
+  await pg.reload(); await start(); await pg.waitForTimeout(500);
+  ok(await pg.evaluate(() => JSON.stringify(window.__editor.project).includes('in a full browser')), 'and the words come back from the crash-safe copy');
+  await pg.evaluate(() => { Object.keys(localStorage).filter(k => /^fill/.test(k)).forEach(k => localStorage.removeItem(k)); window.__editor.persistNow(); }); await pg.evaluate(() => window.__editor.safeFlushed());
+  /* 6. a damaged save: the crash-safe copy, just as new, is used before the older spare */
+  await pg.evaluate(() => { const s = localStorage.getItem('story-editor-v1'); localStorage.setItem('story-editor-v1-backup', s.replaceAll('in a full browser', 'OLDER')); localStorage.setItem('story-editor-v1', s.slice(0, -40)); Storage.prototype.setItem = () => {}; });
+  await pg.reload(); await start(); await pg.waitForTimeout(500);
+  ok(await pg.evaluate(() => JSON.stringify(window.__editor.project).includes('in a full browser')), 'a damaged save: the newest words come back, not the older spare');
+  /* 7. a damaged save, no crash-safe copy, no room to keep the damaged one aside: the spare is still used */
+  await pg.evaluate(fill);
+  await pg.evaluate(() => new Promise(r => { const good = localStorage.getItem('story-editor-v1-backup') || ''; window.__good = good.length; const q = indexedDB.open('story-editor-v1-safe', 1); q.onsuccess = () => { const t = q.result.transaction('slots', 'readwrite'); t.objectStore('slots').clear(); t.oncomplete = () => { q.result.close(); r(); }; }; }));
+  await pg.evaluate(() => { const s = localStorage.getItem('story-editor-v1'); localStorage.setItem('story-editor-v1', s.slice(0, -40)); Storage.prototype.setItem = () => {}; });
+  await pg.reload(); await start(); await pg.waitForTimeout(300);
+  ok(await pg.evaluate(() => JSON.stringify(window.__editor.project).includes('OLDER')), 'a damaged save in full storage: the spare is used');
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

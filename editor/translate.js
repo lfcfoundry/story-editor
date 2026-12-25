@@ -98,7 +98,10 @@ function translationImport(proj, text) {
       const v = xlNorm(r[2 + c.k]);
       if (!v) return;
       if (!c.L) {
-        if (langs.length >= LANG_MAX) return;
+        if (langs.length >= LANG_MAX) {
+          c.full = true;
+          return;
+        }
         c.L = { id: `lg${langs.length + 1}`, name: c.hd.name.slice(0, LANG_NAME_MAX), code: /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(c.hd.code) ? c.hd.code : '', t: {} };
         langs.push(c.L);
       }
@@ -113,7 +116,8 @@ function translationImport(proj, text) {
   cols.forEach(c => {
     if (!c) return;
     const L = (proj.langs || []).find(x => x.name === c.hd.name.slice(0, LANG_NAME_MAX) || (c.hd.code && x.code === c.hd.code));
-    if (!L) lines.push(`${c.hd.name}: the column had no translations in it, so no language was added.`);
+    if (c.full) lines.push(`${c.hd.name}: not added. A story can hold ${LANG_MAX} languages.`);
+    else if (!L) lines.push(`${c.hd.name}: the column had no translations in it, so no language was added.`);
     else {
       const cov = xlCoverage(proj, L);
       lines.push(`${L.name}: ${c.added} new and ${c.changed} changed translation${c.added + c.changed === 1 ? '' : 's'}. ${cov.done} of ${cov.total} texts are translated now.`);

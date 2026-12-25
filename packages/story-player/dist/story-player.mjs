@@ -475,8 +475,8 @@ var LANG_MAX = 12;
 var LANG_NAME_MAX = 40;
 var LANG_CODE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
 var LANG_RTL = /^(ar|he|fa|ur|yi|ps|sd|ug|dv)$/i;
-var LANG_TEXT_MAX = 4e3;
-var LANG_ENTRIES_MAX = 8e3;
+var LANG_TEXT_MAX = 2e5;
+var LANG_ENTRIES_MAX = 2e5;
 var LANG_UI = ["The end.", "Play again", "Start over", "Tap again to start over", "Back", "Roads not taken", "Carrying:", "Feeling / status:"];
 var xlNorm = (s) => String(s === void 0 || s === null ? "" : s).replace(/\r\n?/g, "\n").trim();
 function cleanLangs(raw) {
@@ -1007,6 +1007,7 @@ function zippedPage(b64, title, header, sum) {
 }
 async function zipPage(html) {
   if (typeof CompressionStream === "undefined") return html;
+  html = html.replace(/[\ud800-\udfff]/gu, "�");
   try {
     const packed = new Uint8Array(await new Response(new Blob([html]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
     let bin = "";

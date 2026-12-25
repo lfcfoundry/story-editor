@@ -464,8 +464,8 @@ var TwineImport = (() => {
   var LANG_MAX = 12;
   var LANG_NAME_MAX = 40;
   var LANG_CODE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
-  var LANG_TEXT_MAX = 4e3;
-  var LANG_ENTRIES_MAX = 8e3;
+  var LANG_TEXT_MAX = 2e5;
+  var LANG_ENTRIES_MAX = 2e5;
   var xlNorm = (s) => String(s === void 0 || s === null ? "" : s).replace(/\r\n?/g, "\n").trim();
   function cleanLangs(raw) {
     const out = [];
@@ -640,7 +640,7 @@ var TwineImport = (() => {
     const passages = [];
     text.replace(/<div\b([^>]*\btiddler\s*=[^>]*)>([\s\S]*?)<\/div>/gi, (mm, attrs, t) => {
       const a = twineAttrs(attrs);
-      const body = twineDecode(t).replace(/\\n/g, "\n").replace(/\\b/g, " ").replace(/\\s/g, "\\").replace(/\r/g, "");
+      const body = twineDecode(t).replace(/\\n/g, "\n").replace(/\\t/g, "	").replace(/\\b/g, " ").replace(/\\s/g, "\\").replace(/\r/g, "");
       passages.push({ name: a.tiddler === void 0 ? "" : a.tiddler, tags: twineTags(a.tags), text: body });
       return mm;
     });

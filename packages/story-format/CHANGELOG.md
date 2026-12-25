@@ -2,6 +2,9 @@
 
 What changed in each version, newest first, one plain line each. The full technical log, with sizes and test browsers, is kept by the maintainers.
 
+## 2.0.2 · 2026-12-24
+- A story can now hold up to 200,000 translated texts, each up to 200,000 letters (it was 8,000 texts and 4,000 letters, which cut or dropped longer ones without telling you).
+
 ## 2.0.1 · 2026-12-24
 - Schema text now uses American spelling, and the package is rebuilt to match the editor's current find code; plain searches work as before.
 

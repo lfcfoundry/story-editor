@@ -154,6 +154,7 @@ var ZipPage = (() => {
   }
   async function zipPage(html) {
     if (typeof CompressionStream === "undefined") return html;
+    html = html.replace(/[\ud800-\udfff]/gu, "�");
     try {
       const packed = new Uint8Array(await new Response(new Blob([html]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
       let bin = "";
