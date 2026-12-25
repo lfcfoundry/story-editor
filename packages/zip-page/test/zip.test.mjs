@@ -79,3 +79,14 @@ test('the zip-page command line tool shrinks a real page', () => {
   assert.ok(out.length < html.length * 0.6);
   assert.equal(inflateRaw(/id="z">\n([\s\S]*?)<\/script>/.exec(out)[1].replace(/\s/g, '')), html);
 });
+
+test('half an emoji in the page (a title cut to size) does not make the page refuse to open', async () => {
+  const page = `<!doctype html><title>${'a'.repeat(3)}\ud83d</title><p>\u{1f600} words</p>`;
+  const z = await zipPage(page);
+  const sum = Number(/zipSum\(t\)!==(\d+)/.exec(z)[1]);
+  const inner = zipInflate(Uint8Array.from(atob(/id="z">([\s\S]*?)<\/script>/.exec(z)[1]), c => c.charCodeAt(0)));
+  let h = 2166136261;
+  for (let i = 0; i < inner.length; i++) h = Math.imul(h ^ inner.charCodeAt(i), 16777619);
+  assert.equal(h >>> 0, sum);
+  assert.ok(inner.includes('\u{1f600} words') && inner.includes('aaa\ufffd</title>'));
+});

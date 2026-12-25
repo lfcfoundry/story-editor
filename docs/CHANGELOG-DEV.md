@@ -2,6 +2,18 @@
 
 What changed in each release, newest first, for developers, in three depths: **Quick** (what changed), **Details** (the numbers with the browsers named) and **Deep** (design reasons, tests, what was tried). Users read [CHANGELOG.md](CHANGELOG.md) instead: one plain line per change. Releases since October 17 are tested in Firefox, Chromium and WebKitGTK; the browsers and versions are named in each Deep entry.
 
+## 2026-12-24 · Eight file and save fixes (bug hunt)
+
+### Quick
+- Save: a failed main write still writes the crash-safe copy (IndexedDB) with a higher number; start-up uses that copy when the save is unreadable; keeping a damaged text aside no longer skips the spare.
+- Translations: `LANG_TEXT_MAX` and `LANG_ENTRIES_MAX` 4,000 and 8,000 to 200,000. Files not in UTF-8 are read as Windows-1252. Half an emoji in a title is replaced before the page fingerprint. 12 languages stated in the 13th-column message. Twine 1 tabs.
+
+### Details
+story-format 2.0.2, zip-page 1.1.1, twine-import 1.0.3; story-check 1.1.3, story-map 1.0.8, story-outline 1.0.2, story-player 1.0.2 rebuilt from the same sources. Delivered page 367,590 to 367,982 bytes (+392). Exported games: no growth. New checks: `editor/qa/crashsafe.js` and tests in the story-format, twine-import and zip-page packages. Causes and repeat steps: `story-editor-bughunt-2026.12.24/BUGS-story-editor.md` (project files).
+
+### Deep
+Tested in: Node checks (`npm test`, 26 steps, all green); the full browser suite (176 jobs) in Firefox 158.0 (158.0b5), ungoogled Chromium 156.0.8078.79-1 and WebKitGTK 2.54.5 (no DMA-BUF in the cloud). `crashsafe.js` is new and fails on the old build. Two old checks needed their picked-file stand-in to offer `arrayBuffer` (`dlg.js`, `fix2.js`), and `top5-safe.js` clears the second copy so it still tests the spare. Failing the same way on plain main (1b85bdf): `landing` (3 browsers), `touch1` in ungoogled Chromium, `screens` and `write2` in WebKitGTK.
+
 ## 2026-12-24 · American spelling
 
 ### Quick

@@ -75,12 +75,12 @@ function twineReadHtml2(text) {
   return stories;
 }
 
-/** Twine 1 keeps each passage in <div tiddler="Name" tags="a b">text</div>, with the text escaped like a TiddlyWiki: \n for a new line, \s for a backslash. */
+/** Twine 1 keeps each passage in <div tiddler="Name" tags="a b">text</div>, with the text escaped like a TiddlyWiki: \n for a new line, \t for a tab, \s for a backslash. */
 function twineReadHtml1(text) {
   const passages = [];
   text.replace(/<div\b([^>]*\btiddler\s*=[^>]*)>([\s\S]*?)<\/div>/gi, (mm, attrs, t) => {
     const a = twineAttrs(attrs);
-    const body = twineDecode(t).replace(/\\n/g, '\n').replace(/\\b/g, ' ').replace(/\\s/g, '\\').replace(/\r/g, '');
+    const body = twineDecode(t).replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/\\b/g, ' ').replace(/\\s/g, '\\').replace(/\r/g, '');
     passages.push({ name: a.tiddler === undefined ? '' : a.tiddler, tags: twineTags(a.tags), text: body });
     return mm;
   });

@@ -578,9 +578,10 @@ const LANG_NAME_MAX = 40;
 
 const LANG_CODE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
 
-const LANG_TEXT_MAX = 4000;
+/* far above any real story: these only stop a hostile file. (4,000 letters and 8,000 texts dropped or cut real translations without a word.) */
+const LANG_TEXT_MAX = 200000;
 
-const LANG_ENTRIES_MAX = 8000;
+const LANG_ENTRIES_MAX = 200000;
 
 /** A text as a translation table key: line ends made alike, outer blanks removed. */
 const xlNorm = s => String(s === undefined || s === null ? '' : s).replace(/\r\n?/g, '\n').trim();

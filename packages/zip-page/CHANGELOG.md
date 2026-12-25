@@ -2,6 +2,9 @@
 
 What changed in each version, newest first, one plain line each. The full technical log, with sizes and test browsers, is kept by the maintainers.
 
+## 1.1.1 · 2026-12-24
+- A page whose title holds half an emoji (a cut-off pair) is now repaired before the page is zipped, so it no longer says "damaged" when opened.
+
 ## 1.1.0 · 2026-12-23
 - Damaged, cut-off or oversized data is refused with a plain message instead of hanging or showing part of a page. Zipped pages are about 1 KB bigger.
 

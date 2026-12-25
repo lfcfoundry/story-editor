@@ -26,6 +26,8 @@ ok(ls.main==='Third title'&&ls.bak!=='Third title','the spare is not renewed on 
 const spareTitle=ls.bak;
 await ed.evaluate(([a])=>localStorage.setItem(a,'{"format":"story-editor","passages":[{"id":'),[S1]);
 await ed.evaluate(()=>{window.__noHide=1;});
+/* the crash-safe second copy holds the newest words and would be used first (crashsafe.js checks that); clear it so this check still covers the spare */
+await ed.evaluate(()=>new Promise(r=>{const q=indexedDB.open('story-editor-v1-safe',1);q.onsuccess=()=>{const t=q.result.transaction('slots','readwrite');t.objectStore('slots').clear();t.oncomplete=()=>{q.result.close();r();};};}));
 await ed.reload();await ed.waitForTimeout(1500);
 const toastText=await ed.innerText('#toast');
 await ed.waitForTimeout(3200);

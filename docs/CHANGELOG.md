@@ -5,6 +5,13 @@ Newest first, one plain line for each change you will notice. Dates are 2026 (mo
 Releases since October 17 are tested in Firefox, Chromium, WebKitGTK and GNOME Web.
 
 ## December 24
+- Fixed: when this browser's storage was full, your newest edits could be lost on reload. They are now kept in the editor's second copy and brought back, with a note.
+- Fixed: a damaged autosave no longer sends you back to an older spare when a newer copy exists, and no longer opens the example story when a spare copy is there.
+- Fixed: translations were quietly cut or dropped (a paragraph over 4,000 letters, or more than 8,000 texts) while the report said they were added. The limit is now 200,000 of each.
+- Fixed: translation sheets, Twee files and text files saved by Excel as "CSV (Comma delimited)" (Windows letters) turned every accented letter into a question mark; they now read right. For Cyrillic or Greek sheets, save as "CSV UTF-8".
+- Fixed: an exported game whose title held half an emoji said it was damaged and never opened.
+- Fixed: a 13th language in a translation sheet was refused.
+- Fixed: a tab in a Twine 1 story came in as the two characters \t.
 - All wording in the editor now uses American spelling, for example "grayed out".
 - Find and replace can now look for close spellings (each one listed, with a tick, before anything changes) and for patterns.
 

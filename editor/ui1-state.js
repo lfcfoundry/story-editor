@@ -460,8 +460,14 @@ function persistNow(forceSpare, packed) {
       localStorage.setItem(STORE, stored);
     } catch (e) {
       /* a full disk: the spare copy gives up its room first, then one more try */
+      const spare = localStorage.getItem(BACKUP_KEY);
       localStorage.removeItem(BACKUP_KEY);
-      localStorage.setItem(STORE, stored);
+      try {
+        localStorage.setItem(STORE, stored);
+      } catch (e2) {
+        if (spare) localStorage.setItem(BACKUP_KEY, spare); // it did not help: the spare stays
+        throw e2;
+      }
     }
     storeSeen = stored;
     storePlain = cur;
@@ -476,6 +482,7 @@ function persistNow(forceSpare, packed) {
     }
   } catch (e) {
     storageOk = false;
+    safeSave(cur, true); // IndexedDB has room of its own: the next start brings this copy back
     logError('autosave', e);
     if (typeof renderStatus === 'function') renderStatus();
     const w = $('#nosave');
@@ -490,10 +497,11 @@ function persistNow(forceSpare, packed) {
 const SEQ_KEY = `${STORE}-seq`;
 let saveSeq = 0;
 const safeCopy = SaveKitDurable.durableCopy(`${STORE}-safe`); // made at page open: it reads the copy that is there before any save
-function safeSave(text) {
+/** `only`: localStorage did not take this save, so its number stays the old one and the copy here counts as the newer. */
+function safeSave(text, only) {
   saveSeq = Math.max(Date.now(), saveSeq + 1);
   try {
-    localStorage.setItem(SEQ_KEY, String(saveSeq));
+    if (!only) localStorage.setItem(SEQ_KEY, String(saveSeq));
   } catch {
     /* the number is a hint; without it the copy is only used when it is newer than nothing */
   }

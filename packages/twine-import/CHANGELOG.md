@@ -2,6 +2,9 @@
 
 What changed in each version, newest first, one plain line each. The full technical log, with sizes and test browsers, is kept by the maintainers.
 
+## 1.0.3 · 2026-12-24
+- A tab in the words of a Twine 1 story now comes in as a tab, not as the two characters \t.
+
 ## 1.0.2 · 2026-11-06
 - A very long run of spaces or tabs in a Twine file no longer makes the tidy-up slow (it took minutes for about a million spaces); same text out.
 

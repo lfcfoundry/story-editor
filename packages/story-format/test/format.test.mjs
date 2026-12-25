@@ -196,3 +196,12 @@ test('the minified builds export the same names as the readable ones', async () 
   assert.deepEqual(Object.keys(b).sort(), Object.keys(a).sort());
   assert.equal(JSON.stringify(b.normalizeProject(JSON.parse('{"id":"s","passages":[{"id":"a","name":"x"}]}'))), JSON.stringify(a.normalizeProject(JSON.parse('{"id":"s","passages":[{"id":"a","name":"x"}]}'))));
 });
+
+test('translations: long paragraphs and very many texts are kept whole', () => {
+  const p = makeProject('T');
+  const long = 'A long paragraph. '.repeat(400).trim();
+  const t = { [long]: 'Un long. '.repeat(700).trim() };
+  for (let i = 0; i < 9000; i++) t[`text ${i}`] = `texte ${i}`;
+  p.langs = [{ id: 'lg1', name: 'French', code: 'fr', t }];
+  assert.deepEqual(normalizeProject(JSON.parse(JSON.stringify(p))).langs[0].t, t);
+});

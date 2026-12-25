@@ -2,6 +2,9 @@
 
 What changed in each version, newest first, one plain line each. The full technical log, with sizes and test browsers, is kept by the maintainers.
 
+## 1.0.2 · 2026-12-24
+- Rebuilt from the editor's current sources (translation and file-reading fixes); nothing here behaves differently.
+
 ## 1.0.1 · 2026-10-17
 - Games built by this package now allow WebAssembly, so a game can use it later. Nothing behaves differently today, and each game is 19 bytes bigger.
 

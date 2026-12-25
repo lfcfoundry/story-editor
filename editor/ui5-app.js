@@ -486,7 +486,7 @@ function openFile(kind) {
             info('That file is too large', ['Story files are normally well under 1 MB.']);
             return;
           }
-          return f.text().then(
+          return fileText(f).then(
             t => loadText(t, f.name, hs[0]),
             () => unreadable()
           );
@@ -499,6 +499,21 @@ function openFile(kind) {
   }
   readPicked(kind === 'old' ? '.html,.htm,.txt,.md' : '.json,.html,.htm,.txt', (text, name) => loadText(text, name));
 }
+/** A picked file's text. Files are UTF-8, except some from Windows programs: UTF-16 (it starts with a mark), or the old Western letters (Windows-1252),
+    which Excel still writes for "CSV (Comma delimited)". Read as UTF-8, every accented letter of those would be lost for good. */
+async function fileText(f) {
+  const b = new Uint8Array(await f.arrayBuffer());
+  if ((b[0] === 255 && b[1] === 254) || (b[0] === 254 && b[1] === 255)) return new TextDecoder(b[0] === 255 ? 'utf-16le' : 'utf-16be').decode(b);
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(b);
+  } catch {
+    /* some bytes are not UTF-8 */
+  }
+  const t = new TextDecoder().decode(b);
+  const bad = t.split('\ufffd').length - 1;
+  /* a UTF-8 file with one damaged letter stays UTF-8: only when more letters fail than succeed is it another alphabet */
+  return bad > (t.match(/[^\0-\x7f\ufffd]/g) || []).length ? new TextDecoder('windows-1252').decode(b) : t;
+}
 /** Lets the person pick one file (up to 20 MB) and hands its text to `then(text, fileName)`. */
 function readPicked(accept, then) {
   const inp = h('input', { type: 'file', accept, class: 'hidden' });
@@ -510,12 +525,7 @@ function readPicked(accept, then) {
       info('That file is too large', ['Story files are normally well under 1 MB.']);
       return;
     }
-    const r = new FileReader();
-    r.onload = () => {
-      then(String(r.result), f.name);
-    };
-    r.onerror = unreadable;
-    r.readAsText(f);
+    fileText(f).then(t => then(t, f.name), unreadable);
   });
   inp.addEventListener('cancel', () => inp.remove()); // the person closed the window without choosing
   document.body.appendChild(inp);
@@ -1837,6 +1847,7 @@ function startEditor(then) {
     });
   else go(undefined);
 }
+let startDamaged = false; // the autosave could not be read at start-up (until the crash-safe copy has taken its place)
 function init(unpacked) {
   const gs = document.createElement('style');
   gs.textContent = gameCss(GAME_PARTS.css, KL_FEATURE_ORDER, null); // every feature, every palette: the Play tab can show anything
@@ -1862,8 +1873,13 @@ function init(unpacked) {
     /* a damaged save never blocks start-up: keep its text aside, then use the spare copy if there is one */
     logError('start-up save', e);
     let spare = null;
+    startDamaged = true;
     try {
       localStorage.setItem(DAMAGED_KEY, saved);
+    } catch (e2) {
+      logError('start-up damaged copy', e2); // no room to keep it: the spare is still used
+    }
+    try {
       spare = localStorage.getItem(BACKUP_KEY);
     } catch (e2) {
       logError('start-up spare', e2);
@@ -1871,7 +1887,7 @@ function init(unpacked) {
     try {
       project = spare ? normalizeProject(JSON.parse(spare)) : freshExample();
       restored = !!spare;
-      if (!spare) setTimeout(() => toast('Your last autosave could not be read, and there was no earlier copy, so the example story is shown. The unreadable copy is kept aside in this browser.'), 600);
+      if (!spare) setTimeout(() => startDamaged && toast('Your last autosave could not be read, and there was no earlier copy, so the example story is shown. The unreadable copy is kept aside in this browser.'), 600);
     } catch (e2) {
       logError('start-up spare', e2);
       project = freshExample();
@@ -1891,7 +1907,7 @@ function init(unpacked) {
   adviseAdvanced(project);
   if (startFixNote) setTimeout(() => toast(startFixNote), 700);
   setTimeout(maybeNudge, 2600);
-  if (restored) setTimeout(() => toast('Your last autosave could not be read, so the earlier copy was restored. The unreadable one is kept aside in this browser.'), 600);
+  if (restored) setTimeout(() => startDamaged && toast('Your last autosave could not be read, so the earlier copy was restored. The unreadable one is kept aside in this browser.'), 600);
 
   /* The File and Options menus */
   // Menu labels stay short; the tooltip (third item) says more.
@@ -2125,10 +2141,11 @@ startEditor(() =>
       /* the browser closed before its last saves reached the disk: the crash-safe copy holds them */
       const seq0 = saveSeq,
         text0 = cur;
-      safeCopy.newer(seq0).then(rec => {
+      safeCopy.newer(startDamaged ? -1 : seq0).then(rec => { // a save that could not be read is no reason to pass over a copy just as new
         if (!rec || rec.text === cur || cur !== text0 || !savable(rec.text)) return; // the same, unusable, or already edited here
         saveSeq = Math.max(saveSeq, rec.seq);
-        replaceProject(normalizeProject(JSON.parse(rec.text)), 'Your newest changes were brought back: the browser closed before it finished storing them. Undo shows the older copy');
+        startDamaged = false;
+        replaceProject(normalizeProject(JSON.parse(rec.text)), 'Your newest changes were brought back: they had only reached this browser’s second copy. Undo shows the older copy');
       });
     }, 0)
   )

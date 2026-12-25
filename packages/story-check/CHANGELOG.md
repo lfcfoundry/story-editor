@@ -2,6 +2,9 @@
 
 What changed in each version, newest first, one plain line each. The full technical log, with sizes and test browsers, is kept by the maintainers.
 
+## 1.1.3 · 2026-12-24
+- Rebuilt from the editor's current sources (translation and file-reading fixes); nothing here behaves differently.
+
 ## 1.1.2 · 2026-12-24
 - Messages now use American spelling ("grayed out").
 

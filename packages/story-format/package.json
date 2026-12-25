@@ -1,6 +1,6 @@
 {
   "name": "story-format",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Data model and file format for branching interactive stories: create, clean, import, export, search and measure. Zero dependencies.",
   "license": "MIT",
   "author": "LFC Foundry",
