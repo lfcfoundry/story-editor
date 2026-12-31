@@ -84,6 +84,18 @@ const NOTE = 'Your newest changes were brought back';
   await pg.evaluate(() => { const s = localStorage.getItem('story-editor-v1'); localStorage.setItem('story-editor-v1', s.slice(0, -40)); Storage.prototype.setItem = () => {}; });
   await pg.reload(); await start(); await pg.waitForTimeout(300);
   ok(await pg.evaluate(() => JSON.stringify(window.__editor.project).includes('OLDER')), 'a damaged save in full storage: the spare is used');
+  /* 7. one visit where the second copy will not open, with edits, must not lose the newer words the copy holds */
+  await ctx.addInitScript(() => { if (sessionStorage.getItem('qa-no-idb')) IDBFactory.prototype.open = () => { throw new Error('closed'); }; });
+  await pg.evaluate(([s]) => { localStorage.clear(); localStorage.setItem('story-editor-v1-toured', '1'); localStorage.setItem('story-editor-v1', s); }, [sample]);
+  await pg.evaluate(st => localStorage.setItem('story-editor-v1-settings', st), SETTINGS);
+  await pg.reload(); await start();
+  await pg.evaluate(() => { const e = window.__editor; e.project.passages[0].blocks[0].text += ' words only the copy keeps'; e.refresh(); e.persistNow(); }); await pg.evaluate(() => window.__editor.safeFlushed());
+  await pg.evaluate(s => { localStorage.setItem('story-editor-v1', s); localStorage.setItem('story-editor-v1-seq', '1'); sessionStorage.setItem('qa-no-idb', '1'); Storage.prototype.setItem = ((o) => function (k, v) { if (this === sessionStorage) o.call(this, k, v); })(Storage.prototype.setItem); }, sample);
+  await pg.reload(); await start();
+  await pg.evaluate(() => { const e = window.__editor; e.project.passages[0].name += ' older visit'; e.refresh(); e.persistNow(); });
+  await pg.evaluate(() => sessionStorage.removeItem('qa-no-idb'));
+  await pg.reload(); await start(); await pg.waitForTimeout(500);
+  ok(await pg.evaluate(() => JSON.stringify(window.__editor.project).includes('only the copy keeps')), 'after a visit without the second copy, the newer words still come back');
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

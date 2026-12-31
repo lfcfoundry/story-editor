@@ -2142,8 +2142,10 @@ startEditor(() =>
       const seq0 = saveSeq,
         text0 = cur;
       safeCopy.newer(startDamaged ? -1 : seq0).then(rec => { // a save that could not be read is no reason to pass over a copy just as new
-        if (!rec || rec.text === cur || cur !== text0 || !savable(rec.text)) return; // the same, unusable, or already edited here
-        saveSeq = Math.max(saveSeq, rec.seq);
+        if (!rec) return;
+        if (rec.text === cur || !savable(rec.text)) { saveSeq = rec.seq; return; } // the same, or unusable: later saves may replace it
+        if (cur !== text0) return; // already edited here: the copy stays where it is
+        saveSeq = rec.seq;
         startDamaged = false;
         replaceProject(normalizeProject(JSON.parse(rec.text)), 'Your newest changes were brought back: they had only reached this browser’s second copy. Undo shows the older copy');
       });
