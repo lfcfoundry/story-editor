@@ -2,6 +2,25 @@
 
 What changed in each release, newest first, for developers, in three depths: **Quick** (what changed), **Details** (the numbers with the browsers named) and **Deep** (design reasons, tests, what was tried). Users read [CHANGELOG.md](CHANGELOG.md) instead: one plain line per change. Releases since October 17 are tested in Firefox, Chromium and WebKitGTK; the browsers and versions are named in each Deep entry.
 
+## 2026-12-31 · Landing page sections restored, release check repaired
+
+### Quick
+The landing page has "What it is and how it works", "Why it exists", both example stories and the Story Page Map picture again. The README's dead `about.html` link now points to the page.
+
+### Details
+`editor/qa/landing.js` now describes the current page. `screens` and `write2` in WebKitGTK could not open windows wider than the 1280 x 1024 virtual screen; it is now 2560 x 1600 (`packages/qa-kit/src/webkit-driver.js`).
+
+## 2026-12-31 · Check opens without freezing on very long stories
+
+### Quick
+The 1,500 simulated players now run in a background worker for long or slow stories. The words and counts are the same.
+
+### Details
+Made-up story of 1,617 near-alike paragraphs, four runs of each version taking turns. Longest stop when Check opens: ungoogled Chromium 156, about 990 ms before and 39 ms at most after; Firefox 158, about 1,150 ms and 29 ms. Time until everything is filled: within 3% in Chromium, level in Firefox. Page grows 764 bytes packed. WebKitGTK 2.54.5: works (no speed run).
+
+### Deep
+The freeze was script, not layout: `playtest(project, { runs: 1500 })` inside `renderCheck`. The worker is built from the text of the same functions (`simWorkerSource` in `editor/checkworker.js`), checked by `editor/check-worker-equiv.mjs`. Small quick stories still play on the page. The late parts are swapped in place, so focus, open lists and scroll place stay. Leaving Check, editing or opening another story ends the worker.
+
 ## 2026-12-31 · Smoother near-copy search
 
 ### Quick

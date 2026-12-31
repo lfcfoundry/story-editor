@@ -1218,6 +1218,7 @@ function setView(v) {
 
 function renderMain() {
   if (view === 'game' && !adv('game')) view = 'play'; // the Game tab exists only while its Advanced switch is on
+  if (view !== 'check') simCancel();
   const main = $('#main');
   main.textContent = '';
   main.className = `v-${view}${mainWide ? ' wide' : ''}`;

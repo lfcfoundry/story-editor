@@ -188,7 +188,8 @@ async function launch(opts) {
   if (!driver) throw new Error('WebKitWebDriver was not found (install the webkitgtk packages from the test browsers branch, as root).');
   var port = opts.port || await freePort(), useX = opts.xvfb === undefined ? !process.env.DISPLAY : opts.xvfb, argv = [], cmd;
   if (which('dbus-run-session')) { argv.push('dbus-run-session', '--'); }
-  if (useX) { if (!which('xvfb-run')) throw new Error('xvfb-run was not found and there is no display.'); argv.push('xvfb-run', '-a', '-s', '-screen 0 1280x1024x24'); }
+  /* the pretend screen is bigger than the widest window a suite asks for (2560 x 1440): a window cannot grow past it */
+  if (useX) { if (!which('xvfb-run')) throw new Error('xvfb-run was not found and there is no display.'); argv.push('xvfb-run', '-a', '-s', '-screen 0 2560x1600x24'); }
   argv.push(driver, '--port=' + port); cmd = argv.shift();
   var env = Object.assign({}, process.env, { GTK_A11Y: 'none', WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1' });
   if (opts.deviceScaleFactor) env.GDK_SCALE = String(Math.round(opts.deviceScaleFactor));          // whole numbers only: 1, 2, 3

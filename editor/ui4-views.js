@@ -572,10 +572,110 @@ function renderItems(main) {
 /* ----- Check tab: story shape, dice checks, endings explorer, pacing ----- */
 
 let checkSim = { key: '', data: null }; // simulated players for the Check tab, kept until the story changes
-/** The simulated players (1,500 random runs) for the story as it is now. */
+const SIM = { runs: 1500, mode: 'random' };
+const SIM_PROBE = 20, // runs timed first, to tell a quick story from a slow one
+  SIM_NOW_MS = 30, // the most the page may stop to play them itself
+  SIM_LONG = 50000; // a story of this many letters goes to the worker without the timing runs
+const SIM_WAIT = 'Still working out…';
+let simJob = null; // the players being played in the background: { key, worker }
+let simNoWorker = false;
+const simHeight = {}; // how tall each filled card was, so a redraw can hold its room
+/**
+ * The simulated players (1,500 random runs) for the story as it is now. A quick story is played at once. A slow one is played in a
+ * background worker: the answer is then null, and simFill() puts the parts that need it into the Check tab when they are ready.
+ */
 function simulated() {
-  if (checkSim.key !== cur) checkSim = { key: cur, data: playtest(project, { runs: 1500, mode: 'random' }) };
+  if (checkSim.key === cur) return checkSim.data;
+  if (simJob?.key === cur) return null;
+  simCancel();
+  if (!simNoWorker && window.Worker) {
+    let slow = cur.length >= SIM_LONG;
+    if (!slow) {
+      const t0 = performance.now();
+      playtest(project, { ...SIM, runs: SIM_PROBE });
+      slow = (performance.now() - t0) * (SIM.runs / SIM_PROBE) >= SIM_NOW_MS;
+    }
+    if (slow && simStart()) return null;
+  }
+  checkSim = { key: cur, data: playtest(project, SIM) };
   return checkSim.data;
+}
+/** Starts the background players. False when this browser gives no worker. */
+function simStart() {
+  let worker;
+  try {
+    const url = URL.createObjectURL(new Blob([simWorkerSource()], { type: 'text/javascript' }));
+    worker = new Worker(url);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  } catch {
+    simNoWorker = true;
+    return false;
+  }
+  const job = (simJob = { key: cur, worker });
+  worker.onmessage = e => {
+    if (job !== simJob) return;
+    simCancel();
+    if (job.key !== cur) return;
+    checkSim = { key: job.key, data: e.data };
+    simFill();
+  };
+  worker.onerror = () => {
+    if (job !== simJob) return;
+    simCancel();
+    simNoWorker = true;
+    if (job.key === cur) simFill(); // simulated() now plays them on the page
+  };
+  worker.postMessage({ text: job.key, opts: SIM });
+  return true;
+}
+/** Stops the background players (the Check tab was left, or the story changed). */
+function simCancel() {
+  simJob?.worker.terminate();
+  simJob = null;
+}
+/** Holds the place of a card that needs the simulated players. */
+function simWaiting(kind, title) {
+  const card = h('div', { class: 'card', 'data-sim': kind }, [h('div', { class: 'cardhd' }, [h('strong', { text: title })]), h('div', { class: 'hint', text: SIM_WAIT })]);
+  if (simHeight[kind]) card.style.minHeight = `${simHeight[kind]}px`;
+  return card;
+}
+/** What the simulated players did at one ending. */
+function endingOdds(sim, pid) {
+  if (!sim.runs) return '';
+  const mine = sim.ends.map((id, i) => (id === pid ? i : -1)).filter(i => i >= 0);
+  if (!mine.length) return 'No simulated player ended here.';
+  const mean = mine.reduce((n, i) => n + sim.words[i], 0) / mine.length;
+  return `${Math.round((mine.length / sim.runs) * 1000) / 10}% of simulated players end here, after ${sayMinutes(mean)} of reading.`;
+}
+/** Puts the simulated players' parts into the Check tab already on screen. Nothing else is redrawn, so focus and open lists stay. */
+function simFill() {
+  const main = $('#main');
+  const wrap = view === 'check' && main?.querySelector('.wrap');
+  if (!wrap) return;
+  const sim = simulated();
+  if (!sim) return;
+  const top = main.getBoundingClientRect().top;
+  const hold = main.scrollTop > 0 && Array.from(wrap.children).find(c => !c.dataset.sim && c.getBoundingClientRect().bottom > top);
+  const was = hold && hold.getBoundingClientRect().top;
+  const cards = [];
+  [
+    ['unreached', () => unreachedCard(freshAnalysis())],
+    ['pacing', pacingCard]
+  ].forEach(([kind, make]) => {
+    const spot = wrap.querySelector(`[data-sim="${kind}"]`);
+    if (!spot) return;
+    const card = make();
+    delete simHeight[kind];
+    if (!card) return spot.remove();
+    spot.replaceWith(card);
+    cards.push([kind, card]);
+  });
+  wrap.querySelectorAll('[data-sim-end]').forEach(line => {
+    line.textContent = endingOdds(sim, line.dataset.simEnd);
+    if (!line.textContent) line.remove();
+  });
+  if (hold) main.scrollTop += hold.getBoundingClientRect().top - was;
+  cards.forEach(([kind, card]) => (simHeight[kind] = card.offsetHeight));
 }
 /** Minutes, said plainly: "under a minute", "about 4 minutes". */
 function sayMinutes(words) {
@@ -785,6 +885,7 @@ function pacingCard() {
 
 /** Re-runs the checker soon after the last edit. */
 function scheduleCheck() {
+  if (simJob && simJob.key !== cur) simCancel();
   deepCancel();
   clearTimeout(checkTimer);
   checkTimer = setTimeout(() => {
@@ -993,6 +1094,7 @@ function editorNotes() {
 
 function renderCheck(main) {
   const a = freshAnalysis();
+  const sim = adv('map') ? simulated() : null; // first, so a background worker plays while the page is built
   const wrap = h('div', { class: 'wrap' });
   const reached = a.endings.filter(e => e.reachable).length;
   wrap.appendChild(h('h2', { class: 'sec', text: 'Check your story' }));
@@ -1164,26 +1266,16 @@ function renderCheck(main) {
   const dc = checksCard();
   if (dc) wrap.appendChild(dc);
   if (adv('map')) {
-    const uc = unreachedCard(a);
+    const uc = sim ? unreachedCard(a) : simWaiting('unreached', 'Pages nobody reached');
     if (uc) wrap.appendChild(uc);
-  }
-  if (adv('map')) {
-    const pc = pacingCard();
+    const pc = sim ? pacingCard() : simWaiting('pacing', 'Pacing and reading time');
     if (pc) wrap.appendChild(pc);
   }
   if (a.endings.length) {
     wrap.appendChild(h('h2', { class: 'sec', text: 'Endings' }));
     const t = h('div', { class: 'table' });
-    const sim = adv('map') ? simulated() : null;
     a.endings.forEach(e => {
-      let odds = '';
-      if (sim && sim.runs) {
-        const mine = sim.ends.map((id, i) => (id === e.pid ? i : -1)).filter(i => i >= 0);
-        if (mine.length) {
-          const mean = mine.reduce((n, i) => n + sim.words[i], 0) / mine.length;
-          odds = `${Math.round((mine.length / sim.runs) * 1000) / 10}% of simulated players end here, after ${sayMinutes(mean)} of reading.`;
-        } else odds = 'No simulated player ended here.';
-      }
+      const odds = !adv('map') ? '' : sim ? endingOdds(sim, e.pid) : `Simulated players: ${SIM_WAIT}`;
       const way = e.reachable
         ? e.path.length
           ? `Shortest way there: ${e.path.map(s => (s.given ? `as ${s.label}` : `“${s.label}”`)).join(' → ')}`
@@ -1202,7 +1294,7 @@ function renderCheck(main) {
           h('div', { class: 't' }, [
             h('div', { text: e.heading || e.name || 'Ending' }),
             h('div', { class: 'hint', text: way }),
-            odds ? h('div', { class: 'hint', text: odds }) : null,
+            odds ? h('div', { class: 'hint', text: odds, 'data-sim-end': sim ? null : e.pid }) : null,
             adv('map') && e.reachable ? endingExplorer(e, a) : null
           ]),
           h('button', {
