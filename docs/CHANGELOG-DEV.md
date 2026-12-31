@@ -2,6 +2,17 @@
 
 What changed in each release, newest first, for developers, in three depths: **Quick** (what changed), **Details** (the numbers with the browsers named) and **Deep** (design reasons, tests, what was tried). Users read [CHANGELOG.md](CHANGELOG.md) instead: one plain line per change. Releases since October 17 are tested in Firefox, Chromium and WebKitGTK; the browsers and versions are named in each Deep entry.
 
+## 2026-12-31
+
+### Quick
+Newer edits are no longer replaced by older ones after a crash. Saved stories open as before.
+
+### Details
+The second copy uses save-kit 2.9.0 (was 1.4.0): a failed read is not "nothing there", and save numbers only move ahead once the copy was read.
+
+### Deep
+Tested with editor/qa/crashsafe.js (new case 7) in ungoogled Chromium 156 and Firefox 158.
+
 ## 2026-12-24 · Eight file and save fixes (bug hunt)
 
 ### Quick

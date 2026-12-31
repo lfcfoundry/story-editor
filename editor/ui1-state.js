@@ -499,7 +499,7 @@ let saveSeq = 0;
 const safeCopy = SaveKitDurable.durableCopy(`${STORE}-safe`); // made at page open: it reads the copy that is there before any save
 /** `only`: localStorage did not take this save, so its number stays the old one and the copy here counts as the newer. */
 function safeSave(text, only) {
-  saveSeq = Math.max(Date.now(), saveSeq + 1);
+  saveSeq = safeCopy.next(saveSeq); // a whole step up only once the copy was read and is not ahead of this story
   try {
     if (!only) localStorage.setItem(SEQ_KEY, String(saveSeq));
   } catch {

@@ -4,6 +4,9 @@ Newest first, one plain line for each change you will notice. Dates are 2026 (mo
 
 Releases since October 17 are tested in Firefox, Chromium, WebKitGTK and GNOME Web.
 
+## December 31
+- Your newest edits now survive a crash, even if the browser is unable to open its second copy of your story for a visit.
+
 ## December 24
 - Fixed: when this browser's storage was full, your newest edits could be lost on reload. They are now kept in the editor's second copy and brought back, with a note.
 - Fixed: a damaged autosave no longer sends you back to an older spare when a newer copy exists, and no longer opens the example story when a spare copy is there.
