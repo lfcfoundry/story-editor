@@ -2,6 +2,17 @@
 
 What changed in each release, newest first, for developers, in three depths: **Quick** (what changed), **Details** (the numbers with the browsers named) and **Deep** (design reasons, tests, what was tried). Users read [CHANGELOG.md](CHANGELOG.md) instead: one plain line per change. Releases since October 17 are tested in Firefox, Chromium and WebKitGTK; the browsers and versions are named in each Deep entry.
 
+## 2026-12-31 · Smoother near-copy search
+
+### Quick
+The look-alike search in Check hands the page back more often. The notes it gives are the same.
+
+### Details
+`editor/lfc-similar.js` stays 0.2.0 without nicknames, plus the stopping points and the resting of lfc-similar 0.3.1: it works about 14 ms in each picture the browser draws. Same answers on 15 test lists. The search takes about 10% longer in Chromium and 3% in Firefox on 3,000 paragraphs (2 runs each), so its time limit went from 5 to 8 seconds.
+
+### Deep
+The search only stopped between names, so one name with thousands of possible partners held the page.
+
 ## 2026-12-31
 
 ### Quick
