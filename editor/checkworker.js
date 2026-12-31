@@ -19,3 +19,10 @@ function checkWorkerSource() {
     .join('\n');
   return `'use strict';\nlet klGraphMod;const klWalkMods=[undefined,undefined];const klHashHints=Object.create(null);let klPruneHint=false;const KL_TEXT_FACTS=new WeakMap(),KL_REPEAT=new WeakMap();\n${data}\n${arrows}\n${fns}\nonmessage=e=>{const m=e.data;try{const t=performance.now();const A=analyze(JSON.parse(m.text),m.limit);postMessage({seq:m.seq,r:{problems:A.problems,warnings:A.warnings,notes:A.notes,endings:A.endings,states:A.states,grouped:A.grouped,pruned:A.pruned,truncated:A.truncated},ms:performance.now()-t})}catch(x){postMessage({seq:m.seq,error:String(x&&x.message||x)})}};`;
 }
+
+/* The Check tab's simulated players for a long story also run in a background worker (see simulated() in ui4-views.js), again from the
+   text of the same functions. The list is inside the function because playtest lives in maplayout.js, which this file does not need. */
+function simWorkerSource() {
+  const fns = [playtest, playtestCount, klStatMap, klInit, klArrive, klAdd, klVisibleBlocks, klCondOk, klHas, klChoose, klTarget].map(f => f.toString()).join('\n');
+  return `'use strict';\n${fns}\nonmessage=e=>{const m=e.data;postMessage(playtest(JSON.parse(m.text),m.opts))};`;
+}

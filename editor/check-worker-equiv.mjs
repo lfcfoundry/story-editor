@@ -96,6 +96,23 @@ function allSame(source, quiet) {
   return fails;
 }
 
+/* The Check tab's simulated players have a worker of their own (simWorkerSource): its text must run alone and answer as the page does. */
+runInContext(`${src('maplayout.js')}\nthis.__s = { playtest, simWorkerSource };`, main);
+{
+  const { playtest, simWorkerSource } = main.__s;
+  const source = simWorkerSource(), opts = { runs: 100, mode: 'random' };
+  for (let i = 0; i < stories.length; i++) {
+    const answers = [], ctx = createContext({ postMessage: m => answers.push(m) });
+    runInContext(source, ctx);
+    ctx.onmessage({ data: { text: JSON.stringify(stories[i]), opts } });
+    if (JSON.stringify(answers[0]) !== JSON.stringify(playtest(JSON.parse(JSON.stringify(stories[i])), opts))) {
+      console.log(`FAIL story ${i}: the simulated players' worker differs from the page`);
+      process.exit(1);
+    }
+  }
+  console.log(`simulated players: worker equals the page on ${stories.length} stories`);
+}
+
 if (process.argv.includes('--prune')) {
   wasmUsed = 0;
   allSame(checkWorkerSource(), true);
