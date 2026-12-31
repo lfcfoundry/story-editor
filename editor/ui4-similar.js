@@ -54,13 +54,13 @@ async function copyScan(story) {
         found.push({ pid: p.id, kind: 'copy', key: copyKey(a, b), msg: `On ${named(p)} two choices are almost the same: “${a}” and “${b}”.` });
     }
   }
-  /* a story of endlessly repeated wording could take minutes: stop after a few seconds and say so */
+  /* a story of endlessly repeated wording could take minutes: stop after 8 seconds and say so (5 until the search began to leave room for every picture, which makes it take a little longer) */
   let pairs = [],
     slow = false;
   const limit = setTimeout(() => {
     slow = true;
     run.stop.abort();
-  }, 5000);
+  }, 8000);
   try {
     pairs = await LfcSimilar.nearSoon(
       paras.map(x => x.text),

@@ -5,6 +5,7 @@ Newest first, one plain line for each change you will notice. Dates are 2026 (mo
 Releases since October 17 are tested in Firefox, Chromium, WebKitGTK and GNOME Web.
 
 ## December 31
+- Check stays smooth on stories with very many short, similar names.
 - Your newest edits now survive a crash, even if the browser is unable to open its second copy of your story for a visit.
 
 ## December 24
